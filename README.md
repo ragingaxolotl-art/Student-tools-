@@ -3,7 +3,7 @@ These are tools for my digital media class 2D projects
 
 ## Digital Media Resources
 
-- [Open the latest labs on GitHub Pages](https://ragingaxolotl-art.github.io/Student-tools-/digital-media-resources/) · [Lighting Lab](https://ragingaxolotl-art.github.io/Student-tools-/digital-media-resources/lighting/) · [Bird Wing Lab](https://ragingaxolotl-art.github.io/Student-tools-/digital-media-resources/bird/)
+- [Open Lab Sim on GitHub Pages](https://ragingaxolotl-art.github.io/Student-tools-/digital-media-resources/lab-sim/) · [Lighting Lab](https://ragingaxolotl-art.github.io/Student-tools-/digital-media-resources/lighting/) · [Bird Wing Lab](https://ragingaxolotl-art.github.io/Student-tools-/digital-media-resources/bird/)
 - [Browse the source and setup instructions](digital-media-resources/)
 - [Open the original site with shared presets](https://viseme-mouth-lab.ragingaxolotl.chatgpt.site/)
 

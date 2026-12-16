@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lab Sim · Digital Media Resources</title>
+  <meta name="description" content="Choose a classroom lab for lighting, 3D shapes, wing motion, mouth shapes or character animation.">
+  <link rel="icon" type="image/webp" href="flask.webp">
+  <link rel="stylesheet" href="lab-sim.css">
+</head>
+<body>
+  <main>
+    <header>
+      <img src="flask.webp" alt="" width="62" height="62">
+      <div>
+        <p>Digital Media Resources</p>
+        <h1>Lab Sim</h1>
+      </div>
+    </header>
+    <nav aria-label="Choose a lab">
+      <a class="lighting" href="../lighting/">
+        <svg viewBox="0 0 340 310" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+          <defs>
+            <radialGradient id="sphere" cx=".3" cy=".24" r=".78">
+              <stop stop-color="#fffef4"/>
+              <stop offset=".24" stop-color="#f8f2dd"/>
+              <stop offset=".56" stop-color="#c4c7d7"/>
+              <stop offset=".85" stop-color="#535977"/>
+              <stop offset="1" stop-color="#747e9c"/>
+            </radialGradient>
+            <linearGradient id="ground" x2="0" y2="1">
+              <stop stop-color="#8999ba" stop-opacity="0"/>
+              <stop offset=".55" stop-color="#aab9de"/>
+              <stop offset="1" stop-color="#d3def9"/>
+            </linearGradient>
+            <radialGradient id="halo">
+              <stop stop-color="#ffe88a" stop-opacity=".5"/>
+              <stop offset="1" stop-color="#ffdd62" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <path fill="url(#ground)" d="M-220 129H560v181H-220z"/>
+          <g stroke="#fbfdff" opacity=".25" fill="none">
+            <path d="M-200 203H540M-200 218H540M-200 243H540M-200 281H540"/>
+            <path d="M171 194 18 310m128-116L-129 310m326-116-35 116m63-116 82 116m-54-116 216 116"/>
+          </g>
+          <circle cx="50" cy="45" r="70" fill="url(#halo)"/>
+          <path d="m44 53 29 122 148-93L56 39" fill="#fff0bd" opacity=".11"/>
+          <path d="M50 19v7m0 38v7M24 45h7m38 0h7M32 27l5 5m26 26 5 5m0-36-5 5M37 58l-5 5" stroke="#ffde76" stroke-linecap="round" stroke-width="3"/>
+          <circle cx="50" cy="45" r="12" fill="#ffe58c"/>
+          <ellipse cx="252" cy="244" rx="126" ry="22" fill="#212844" opacity=".82" transform="rotate(6 252 244)"/>
+          <ellipse cx="164" cy="237" rx="62" ry="12" fill="#171b35"/>
+          <circle cx="155" cy="159" r="84" fill="url(#sphere)"/>
+        </svg>
+        <div>
+          <h2>Lighting Lab</h2>
+          <p>Move a light and see where highlights and shadows fall.</p>
+        </div>
+      </a>
+      <a class="shapes" href="../shapes/">
+        <svg viewBox="0 0 220 116" aria-hidden="true">
+          <path d="m110 11 46 23-46 22-46-22z" fill="#a698fc"/>
+          <path d="m64 34 46 22v50L64 83z" fill="#6850d2"/>
+          <path d="m156 34-46 22v50l46-23z" fill="#392989"/>
+          <path d="M63 50C4 64 53 92 152 71c29-6 39-20 6-22m-9 16 6 6-3 9"
+            fill="none" stroke="#fbf9ff" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+        </svg>
+        <div>
+          <h2>3D Shapes</h2>
+          <p>Turn a solid and compare it with its flat outline.</p>
+        </div>
+      </a>
+      <a class="bird" href="../bird/">
+        <svg viewBox="0 0 220 116" aria-hidden="true">
+          <path d="m109 54 23-43 10 18-7 35z" fill="#387ccc"/>
+          <path d="m37 66 49-14 40-6 16-9 20 6-13 17-44 18-26-7-39 13 14-13z" fill="#f9fdff"/>
+          <path d="m87 58-38-49 52 17 24 26z" fill="#318ed6"/>
+          <path d="m49 9 52 17 24 26-30-19z" fill="#74b7ee"/>
+          <path d="m87 58 38-6-20 26-26-7-39 13 14-13z" fill="#234674"/>
+          <path d="m105 78 44-18-33 3z" fill="#8ab8e6"/>
+          <path d="m162 43 20 6-28 2z" fill="#ef8428"/>
+          <circle cx="149" cy="45" r="2.8" fill="#182844"/>
+        </svg>
+        <div>
+          <h2>Bird Wing Lab</h2>
+          <p>Step through a wingbeat to see a triangle become a line.</p>
+        </div>
+      </a>
+      <a class="mouth" href="../">
+        <svg viewBox="0 0 220 116" aria-hidden="true">
+          <path d="M37 55c32-7 50-48 73-26 24-22 42 19 73 26-36 58-111 58-146 0" fill="#d53a5e"/>
+          <path d="M37 55c48 10 95 10 146 0-36 58-111 58-146 0" fill="#fa6b7f"/>
+          <path d="M46 56c42-5 42-15 64-10 23-5 25 5 64 10-37 34-91 34-128 0" fill="#621e43"/>
+          <path d="M63 53c26-5 27-11 47-7 20-4 21 2 47 7-23 13-71 13-94 0" fill="#fff"/>
+          <path d="M82 76q28-18 56 0-28 10-56 0" fill="#ff8894"/>
+        </svg>
+        <div>
+          <h2>Viseme Lab</h2>
+          <p>Type a sentence and watch the lips and jaw form each sound.</p>
+        </div>
+      </a>
+      <a class="alien" href="../alien/">
+        <svg viewBox="0 0 220 116" aria-hidden="true">
+          <g fill="none" stroke="#26836e" stroke-width="4" stroke-linecap="round">
+            <path d="m97 36-9-18m35 18 9-18"/>
+            <path d="M48 53v19m-10-25v31m-10-19v7m144-13v19m10-25v31m10-19v7"/>
+          </g>
+          <g fill="#258977">
+            <circle cx="88" cy="16" r="6"/><circle cx="132" cy="16" r="6"/>
+          </g>
+          <path d="M61 57c0-44 98-44 98 0 0 24-31 49-49 49S61 81 61 57" fill="#49c6a2"/>
+          <path d="M68 43c8-19 61-26 81-5-38-11-68 12-74 43-14-15-16-28-7-38" fill="#86ead0"/>
+          <g fill="#133644">
+            <ellipse cx="87" cy="60" rx="10" ry="16" transform="rotate(-34 87 60)"/>
+            <ellipse cx="133" cy="60" rx="10" ry="16" transform="rotate(34 133 60)"/>
+            <ellipse cx="110" cy="85" rx="8" ry="6"/>
+          </g>
+          <g fill="white"><circle cx="85" cy="53" r="3"/><circle cx="136" cy="53" r="3"/></g>
+        </svg>
+        <div>
+          <h2>Alien Talker</h2>
+          <p>Write a conversation and animate two talking characters.</p>
+        </div>
+      </a>
+    </nav>
+  </main>
+  <footer>
+    <a href="https://www.flaticon.com/free-icons/chemistry" title="chemistry icons" target="_blank" rel="noopener noreferrer">Chemistry icons created by Magnific - Flaticon</a>
+  </footer>
+</body>
+</html>

@@ -1,6 +1,6 @@
 # Digital Media Resources
 
-[Open the GitHub Pages copy](https://ragingaxolotl-art.github.io/Student-tools-/digital-media-resources/) · [Use the original site with shared presets](https://viseme-mouth-lab.ragingaxolotl.chatgpt.site/)
+[Lab Sim home](https://ragingaxolotl-art.github.io/Student-tools-/digital-media-resources/lab-sim/) · [Viseme Lab](https://ragingaxolotl-art.github.io/Student-tools-/digital-media-resources/) · [Use the original site with shared presets](https://viseme-mouth-lab.ragingaxolotl.chatgpt.site/)
 
 This directory is an editable copy of the project from site version 46 (source commit `079110de12e9389c5ac008ccb335a32b5d8f9b18`). The files include the 3D models, libraries, archived versions and tests. The two sites do not sync automatically.
 
@@ -8,7 +8,8 @@ This directory is an editable copy of the project from site version 46 (source c
 
 | Tool | Source |
 | --- | --- |
-| Viseme Lab and archived versions | [Home](dist/client/index.html) · [Versions](dist/client/versions/) |
+| Lab Sim | [Lab chooser](dist/client/lab-sim/) |
+| Viseme Lab and archived versions | [Viseme Lab](dist/client/index.html) · [Versions](dist/client/versions/) |
 | Alien Talker | [Conversation and timing](dist/client/alien/) |
 | 3D Shapes | [Rotation and projection](dist/client/shapes/) |
 | Bird Wing Lab | [Wing motion and animation frames](dist/client/bird/) |

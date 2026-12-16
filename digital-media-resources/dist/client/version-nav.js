@@ -34,7 +34,9 @@ dialog.addEventListener('close',()=>{accessStatus.textContent='';accessInput.val
 window.resourceAccess={isGranted,requestAccess,lock:lockAccess};
 
 const wrapper=document.createElement('header');wrapper.className='resource-bar';
-const brand=document.createElement('a');brand.className='resource-brand';brand.href=resourceUrl('./');brand.textContent='Digital Media Resources';
+const brand=document.createElement('a');brand.className='resource-brand';brand.href=resourceUrl('lab-sim/');brand.textContent='Digital Media Resources';
+brand.title='Back to Lab Sim';brand.setAttribute('aria-label','Digital Media Resources · All labs');
+brand.insertAdjacentHTML('afterbegin','<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="2" aria-hidden="true"><path d="m3 10 9-8 9 8v11h-6v-7H9v7H3z"/></svg>');
 const nav=document.createElement('nav');nav.className='resource-tabs';nav.setAttribute('aria-label','Resource tabs');
 for(const [relative,text,active] of [['./','Viseme Lab',!isShapes&&!isAnatomy&&!isAlien&&!isBird&&!isLighting],['alien/','Alien Talker',isAlien],['shapes/','3D Shapes',isShapes],['bird/','Bird Wing Lab',isBird],['lighting/','Lighting Lab',isLighting],['anatomy.html','Beta 🔒',isAnatomy]]){
   const href=resourceUrl(relative),link=document.createElement('a');link.href=href;link.textContent=text;if(active)link.setAttribute('aria-current','page');
