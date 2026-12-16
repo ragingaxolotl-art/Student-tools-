@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Viseme Mouth Lab · 3D</title>
+<meta name="description" content="A simplified 3D mouth rig. Grab the lips, tongue and jaw, and instantly pose common English visemes.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23151b2b'/%3E%3Cpath d='M12 31c10-14 30-14 40 0-10 17-30 17-40 0Z' fill='%23f47486'/%3E%3Cpath d='M18 32c9-7 19-7 28 0-9 8-19 8-28 0Z' fill='%237a263b'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="../../version-nav.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+</head>
+<body data-version="v7"><script src="../../version-nav.js"></script><main class="app">
+<header class="top"><div><p class="eyebrow">Speech animation reference · 3D</p><h1>Viseme Mouth Lab</h1></div><p>A simplified articulatory reference: the cranium and upper teeth stay fixed while the jaw and lower teeth rotate together. Click a sound, then drag the lips, tongue, or chin.</p></header>
+<div class="layout">
+<section class="viewer" aria-label="3D mouth workspace">
+<div class="viewbar">
+<div class="button-group" aria-label="Anatomy layers">
+<button data-layer="skin" aria-pressed="true">Skin</button>
+<button data-layer="xray" aria-pressed="false">See-through</button>
+<button data-layer="skull" aria-pressed="false">Skull</button>
+<button data-layer="cutaway" aria-pressed="false">Cutaway</button>
+<button data-layer="mouth" aria-pressed="false">Mouth only</button></div>
+<div class="button-group" aria-label="Camera views">
+<button data-camera="front">Front</button><button data-camera="three">¾</button><button data-camera="side">Side</button>
+</div></div>
+<div class="stage" id="stage">
+<canvas id="mouth" tabindex="0" aria-label="3D head. Use the labeled controls below for keyboard adjustments."></canvas>
+<div class="stage-caption">Simplified anatomy<strong id="modeDescription">Skull fixed · Jaw articulated</strong></div>
+<div class="axis-hint">Y · up / down<br>X · left / right<br>Z · forward / back</div>
+<div class="grab-label hidden" id="grabLabel"></div>
+<div class="error hidden" id="error" role="alert"></div>
+</div>
+<div class="scene-foot"><span><kbd>Drag a part</kbd> to reshape · <kbd>Drag background</kbd> to orbit</span><span><kbd>Scroll / pinch</kbd> to zoom</span></div>
+<div class="statebar"><div><span>Current pose</span><strong id="poseName">Rest</strong></div><div class="tools"><button id="undo" disabled>Undo drag</button><button id="reset">Reset pose</button></div></div>
+<section class="sentence-section" aria-labelledby="sentenceHeading">
+<div class="heading"><h2 id="sentenceHeading">Make a sentence speak</h2><span>English</span></div>
+<label for="sentenceText">Write your sentence</label>
+<textarea id="sentenceText" rows="3" maxlength="300" placeholder="Type up to 300 characters…">Hello, welcome to the mouth lab.</textarea>
+<div class="sentence-controls"><button id="sentencePlay">▶ Play sentence</button><button id="sentenceStop" disabled>Stop</button><button id="downloadGuide">Download TXT</button><button id="downloadPng">Download picture PNG</button><button id="downloadPdf">Download picture PDF</button></div>
+<div class="sentence-controls"><label for="sentenceRate">Speed</label><select id="sentenceRate"><option value="0.55">Slow</option><option value="0.8" selected>Reference</option><option value="1">Normal</option></select><label><input id="speakSentence" type="checkbox" checked>Speak aloud</label></div>
+<div id="sentenceWords" class="sentence-words" aria-label="Sentence words"></div>
+<strong id="sentenceShape">Ready</strong><p id="sentenceStatus" role="status">Type a sentence, then play its mouth shapes or download the guide.</p>
+<p class="inline-note">Lip-sync timing is approximate. Dictionary pronunciations may vary with context; unknown words are marked. The guide lists sounds and mouth shapes in order. Pronunciations: <a href="https://github.com/cmusphinx/cmudict" target="_blank" rel="noreferrer">CMUdict</a>.</p>
+</section>
+</section>
+<aside class="panel" aria-label="Pose controls">
+<div class="heading"><h2>Instant sound shapes</h2><span>English · held poses</span></div>
+<button id="openVisemes" class="browse-visemes" aria-haspopup="dialog">Browse visual visemes ↗</button>
+<div class="sounds" id="sounds"></div>
+<p id="poseNote" class="sound-note"></p>
+<div class="toggles audio-option"><label><input id="autoSpeak" type="checkbox">Hear example on click</label></div>
+<div class="field"><button id="hear">▶ Hear example</button><span id="audioStatus" class="ready-status" role="status"></span></div>
+<section class="lip-section" aria-labelledby="lipHeading">
+<div class="heading"><h2 id="lipHeading">Lips</h2><div class="tools"><button id="closeLips">Close lips</button><button id="puckerLips">Pucker</button></div></div>
+<div id="lipSliders"></div>
+<p class="inline-note">Pucker narrows and rounds. Depth moves both lips forward or back—even while fully closed.</p>
+</section>
+<section class="grab-section">
+<h2>Grab & reshape</h2>
+<p id="partHint">Pink: lips and corners. Blue: jaw. Switch to See-through to grab the green tongue points.</p>
+<div class="field"><label for="part">Selected part</label><select id="part"><option value="upper">Upper lip</option><option value="lower">Lower lip</option><option value="left">Left mouth corner</option><option value="right">Right mouth corner</option><option value="tongueTip">Tongue tip</option><option value="tongueBack">Tongue back</option><option value="chin">Jaw / chin</option></select></div>
+<div class="field"><label for="dragPlane">Drag direction</label><select id="dragPlane"><option value="view">Along the screen</option><option value="x">Left / right (X)</option><option value="y">Up / down (Y)</option><option value="z">Forward / back (Z)</option></select></div>
+<div class="toggles"><label><input id="showHandles" type="checkbox" checked>Grab points</label></div>
+<p class="inline-note">Use a side view for depth, or choose Forward / back and drag upward to move forward. In Fine adjustments, Middle tongue lift raises the center while Underside tuck curls the lower surface inward behind the teeth.</p>
+<div class="marker-key"><span><i style="background:#d97085"></i>Lips</span><span><i style="background:#259e86"></i>Tongue</span><span><i style="background:#427dda"></i>Jaw</span></div>
+</section>
+<details><summary>Fine adjustments / keyboard controls</summary><div id="sliders"></div></details>
+<section class="preset-editor" aria-labelledby="presetEditorHeading">
+<div class="heading"><h2 id="presetEditorHeading">Saved viseme editor</h2><span id="presetLockState">Locked</span></div>
+<div id="presetUnlock" class="unlock-row"><label for="presetPin">PIN</label><input id="presetPin" type="password" inputmode="numeric" maxlength="4" autocomplete="off"><button id="unlockPresets">Unlock</button></div>
+<div id="presetActions" hidden><p>Selected: <strong id="presetEditName">Rest</strong> <span id="presetCustomState"></span></p><div class="editor-actions"><button id="savePreset">Save current shape</button><button id="resetPreset">Reset this viseme</button><button id="resetAllPresets">Reset all defaults</button><button id="lockPresets">Lock</button></div></div>
+<p id="presetStatus" class="inline-note" role="status">Choose a 4-digit PIN on first use, then reuse it in this browser.</p>
+</section>
+</aside></div>
+<dialog id="visemeDialog" aria-labelledby="visemeTitle" aria-describedby="visemeDescription">
+<div class="dialog-head"><div><h2 id="visemeTitle">Choose a viseme</h2><p id="visemeDescription">Click a mouth shape to apply it instantly, then drag to adjust.</p></div><button id="closeVisemes" aria-label="Close viseme picker">✕</button></div>
+<div id="visemeGrid" class="viseme-grid"></div>
+</dialog>
+<p class="footer">This is a simplified 3D articulation and animation reference. The fixed cranium carries the upper teeth; the hinged mandible carries the lower teeth. The tongue is kept inside the dental arches and bends around the teeth, but its surface and the flexible facial skin are procedural models rather than clinical anatomy. Several speech sounds share one visible pose, and real speech moves continuously between poses. Articulation references: <a href="https://www.phon.ox.ac.uk/jcoleman/PLACE.htm" target="_blank" rel="noreferrer">Oxford Phonetics Laboratory</a> and the <a href="https://www.cambridge.org/features/IPAchart/" target="_blank" rel="noreferrer">UCSB/Cambridge IPA chart</a>. Built with <a href="https://threejs.org/" target="_blank" rel="noreferrer">Three.js</a>.</p>
+</main>
+<script src="./vendor/jspdf.umd.min.js"></script>
+<script type="module">import('./app.js').catch(error=>{const box=document.getElementById('error');box.classList.remove('hidden');box.textContent='The 3D viewer could not start. Try reloading in a browser with WebGL enabled. '+error.message;});</script>
+</body></html>

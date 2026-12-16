@@ -1,0 +1,13 @@
+Alien Talker includes meSpeak 2.0.2, a JavaScript port of eSpeak.
+
+meSpeak and eSpeak are distributed under the GNU General Public License.
+Source package: https://www.npmjs.com/package/mespeak
+Project source: https://github.com/mikolalysenko/mespeak
+
+The exact dependency version is declared in this site's package.json and
+package-lock.json.
+
+Alien Talker also includes fflate 0.8.3 for ZIP project files. fflate is
+distributed under the MIT License.
+Source package: https://www.npmjs.com/package/fflate
+Project source: https://github.com/101arrowz/fflate

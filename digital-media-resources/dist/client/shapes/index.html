@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Digital Media Resources · 3D Shapes</title>
+  <meta name="description" content="Rotate 3D solids, move the light, and compare each solid with its live 2D projection.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23172135'/%3E%3Cpath d='m32 8 21 12v24L32 56 11 44V20Z' fill='%23365bd6'/%3E%3Cpath d='m32 8 21 12-21 12-21-12Z' fill='%236fd5d0'/%3E%3Cpath d='m32 32 21-12v24L32 56Z' fill='%23ffb454'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../version-nav.css">
+  <link rel="stylesheet" href="./shapes.css">
+  <script type="importmap">{"imports":{"three":"../vendor/three.module.min.js"}}</script>
+</head>
+<body data-version="v15">
+  <script src="../version-nav.js"></script>
+  <main class="shape-app">
+    <header class="shape-header">
+      <div><p class="eyebrow">Digital Media Resources · Form and projection</p><h1>3D Shape Rotator</h1></div>
+      <p>Rotate a solid, change its light, and compare it with the flat image a camera would record. The right view removes depth—it is the shape’s live 2D projection.</p>
+    </header>
+
+    <div class="shape-layout">
+      <section class="visual-workspace" aria-label="3D shape and 2D projection">
+        <div class="view-grid">
+          <article class="view-card">
+            <div class="view-heading"><div><span class="view-number">1</span><h2>3D solid</h2></div><span class="view-badge">Depth visible</span></div>
+            <div class="canvas-wrap main-canvas-wrap">
+              <canvas id="solidCanvas" aria-label="Interactive three-dimensional solid. Drag to rotate."></canvas>
+              <div class="axis-key" aria-hidden="true"><span class="axis-x">X</span><span class="axis-y">Y</span><span class="axis-z">Z</span></div>
+              <p class="canvas-help">Same camera angle as the projection · drag to rotate · scroll to zoom</p>
+            </div>
+          </article>
+          <article class="view-card projection-card">
+            <div class="view-heading"><div><span class="view-number">2</span><h2>2D projection</h2></div><span class="view-badge flat">Depth removed</span></div>
+            <div class="canvas-wrap projection-wrap">
+              <canvas id="projectionCanvas" aria-label="Flat orthographic projection of the selected solid."></canvas>
+              <div class="projection-plane" aria-hidden="true"></div>
+              <p class="canvas-help">Same rotation · no perspective shrinking</p>
+            </div>
+          </article>
+        </div>
+
+        <div class="readout" aria-live="polite">
+          <div><span>Rotation</span><strong id="rotationReadout">X 0° · Y 0° · Z 0°</strong></div>
+          <div><span>Projected size</span><strong id="sizeReadout">—</strong></div>
+          <div class="observation"><span>What changed?</span><strong id="observation">The front and side faces are both visible.</strong></div>
+        </div>
+
+        <section class="projection-note" aria-labelledby="projectionNoteTitle">
+          <div class="flat-icon" aria-hidden="true"><span></span></div>
+          <div><h2 id="projectionNoteTitle">How a 3D form becomes 2D</h2><p>A screen or page can only show width and height. The projection keeps each point’s horizontal and vertical position but removes its distance from the camera. When a face turns exactly edge-on, its visible width becomes zero, so that face appears as a line.</p></div>
+        </section>
+      </section>
+
+      <aside class="shape-controls" aria-label="Shape controls">
+        <section>
+          <div class="section-title"><span>Choose</span><h2>Solid and view</h2></div>
+          <label class="control-field" for="shapeSelect"><span>3D shape</span><select id="shapeSelect">
+            <option value="rect" selected>Rectangular prism</option><option value="cube">Cube</option><option value="triPrism">Triangular prism</option><option value="cylinder">Cylinder</option><option value="cone">Cone</option><option value="pyramid">Square pyramid</option><option value="sphere">Sphere</option>
+          </select></label>
+          <label class="control-field" for="projectionSelect"><span>Camera angle for both views</span><select id="projectionSelect"><option value="front" selected>Front view</option><option value="side">Side view</option><option value="top">Top view</option></select></label>
+        </section>
+
+        <section>
+          <div class="section-title"><span>Illuminate</span><h2>Light source</h2></div>
+          <label class="control-field" for="lightSelect"><span>Light direction</span><select id="lightSelect"><option value="frontLeft" selected>Front left</option><option value="frontRight">Front right</option><option value="above">Directly above</option><option value="below">From below</option><option value="behind">Behind the shape</option><option value="flat">Even / flat light</option></select></label>
+          <label class="range-field" for="lightStrength"><span>Brightness</span><output id="lightOutput">80%</output><input id="lightStrength" type="range" min="20" max="140" value="80"></label>
+          <p class="control-note">Lighting changes how the faces read, but it does not change the actual form or its 2D outline.</p>
+        </section>
+
+        <section>
+          <div class="section-title"><span>Rotate</span><h2>Axis controls</h2></div>
+          <label class="control-field" for="stepSelect"><span>Turn each click</span><select id="stepSelect"><option value="15">15°</option><option value="30">30°</option><option value="45" selected>45°</option><option value="90">90°</option></select></label>
+          <div class="axis-buttons">
+            <div><span class="axis-label x">X axis</span><button data-axis="x" data-direction="-1" aria-label="Rotate negative 45 degrees on the X axis">−</button><button data-axis="x" data-direction="1" aria-label="Rotate positive 45 degrees on the X axis">+</button></div>
+            <div><span class="axis-label y">Y axis</span><button data-axis="y" data-direction="-1" aria-label="Rotate negative 45 degrees on the Y axis">−</button><button data-axis="y" data-direction="1" aria-label="Rotate positive 45 degrees on the Y axis">+</button></div>
+            <div><span class="axis-label z">Z axis</span><button data-axis="z" data-direction="-1" aria-label="Rotate negative 45 degrees on the Z axis">−</button><button data-axis="z" data-direction="1" aria-label="Rotate positive 45 degrees on the Z axis">+</button></div>
+          </div>
+          <div class="button-row"><button id="edgeOn" class="primary">Show an edge-on face</button><button id="resetRotation">Reset rotation</button></div>
+        </section>
+
+        <section>
+          <div class="section-title"><span>Watch</span><h2>Continuous rotation</h2></div>
+          <div class="play-row"><select id="autoAxis" aria-label="Continuous rotation axis"><option value="x">X axis</option><option value="y" selected>Y axis</option><option value="z">Z axis</option></select><button id="toggleAuto" class="primary" aria-pressed="false">▶ Play</button></div>
+          <p class="control-note">Pause at any angle, then compare the solid with the flattened view.</p>
+        </section>
+      </aside>
+    </div>
+  </main>
+  <script type="module" src="./shapes.js"></script>
+</body>
+</html>

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Alien Talker · Digital Media Resources</title>
+<meta name="description" content="Turn an animated character GIF into a speaking viseme animation.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23151b2b'/%3E%3Cellipse cx='32' cy='31' rx='20' ry='24' fill='%237ae7c7'/%3E%3Cellipse cx='24' cy='27' rx='5' ry='8' fill='%23151b2b'/%3E%3Cellipse cx='40' cy='27' rx='5' ry='8' fill='%23151b2b'/%3E%3Cpath d='M23 43c6 4 12 4 18 0' fill='none' stroke='%23151b2b' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../version-nav.css">
+<link rel="stylesheet" href="./alien.css">
+</head>
+<body data-version="v16"><script src="../version-nav.js"></script>
+<main class="alien-app">
+<header class="alien-header"><div><p class="eyebrow">Character animation · custom visemes</p><h1>Alien Talker</h1></div><p>Build one talking character or combine two characters into a conversation. Map each GIF’s mouth poses, write each line, and download the result as an MP4 with built-in alien voices.</p></header>
+
+<div class="builder-grid">
+<section class="work-column">
+<section class="card upload-card" aria-labelledby="uploadHeading">
+<div class="step-title"><span>1</span><div><h2 id="uploadHeading">Upload one or two character GIFs</h2><p>Choose which character you are editing. Each GIF should contain a separate frame for every mouth pose.</p></div></div>
+<div class="character-tabs" role="tablist" aria-label="Choose a character to edit"><button id="character1Tab" class="character-tab active" type="button" role="tab" aria-selected="true">Character 1</button><button id="character2Tab" class="character-tab" type="button" role="tab" aria-selected="false">Character 2</button></div>
+<label class="drop-zone" for="gifInput"><strong id="uploadPrompt">Choose Character 1 GIF</strong><span>GIF only · up to 20 MB · files stay on this device</span><input id="gifInput" type="file" accept="image/gif,.gif"></label>
+<div class="character-summary"><span id="character1Summary">Character 1: empty</span><span id="character2Summary">Character 2: optional</span></div>
+<div class="upload-actions"><button id="clearUpload" type="button" hidden>Clear saved GIF</button></div>
+<p id="uploadStatus" class="status" role="status">No GIF selected.</p>
+<div class="project-import"><div><strong>Continue a saved project</strong><span>Imports both GIFs, mappings, dialogue, voices, and layout.</span></div><label class="file-button" for="projectInput">Import project<input id="projectInput" type="file" accept=".zip,application/zip"></label></div>
+</section>
+
+<section id="mapper" class="card" aria-labelledby="mapperHeading" hidden>
+<div class="step-title"><span>2</span><div><h2 id="mapperHeading">Map frames to sounds</h2><p>Select a GIF frame, then click the sound it represents. Include a Neutral pose.</p></div></div>
+<div class="mapper-tools"><strong id="frameCount"></strong><button id="clearMappings" type="button">Clear mappings</button></div>
+<div id="frameStrip" class="frame-strip" aria-label="Extracted GIF frames"></div>
+<h3>Assign selected frame</h3>
+<div id="assignGrid" class="assign-grid"></div>
+<p id="mapStatus" class="status" role="status">Select a frame to begin mapping.</p>
+</section>
+
+<section class="card talk-card" aria-labelledby="talkHeading">
+<div class="step-title"><span>3</span><div><h2 id="talkHeading">Build the conversation</h2><p>Add each part of the script, then choose the speaking character on the left.</p></div></div>
+<div id="dialogueLines" class="dialogue-lines">
+<section class="dialogue-line" data-line="0"><div class="speaker-picker"><label for="speaker0">Speaker</label><select id="speaker0" class="line-speaker"><option value="0">Character 1</option><option value="1">Character 2</option></select></div><div class="line-copy"><label for="talkText">Text</label><textarea id="talkText" class="line-text" rows="3" maxlength="300" placeholder="Type what this character should say…">Greetings, people of Earth!</textarea><div class="sentence-words" aria-label="Sentence words"></div></div></section>
+</div>
+<button id="addDialogue" class="add-dialogue" type="button">＋ Add text</button>
+<div class="talk-actions"><button id="dictate" type="button">🎙 Dictate Character 1</button><button id="play" class="primary" type="button">▶ Play conversation</button><button id="stop" type="button" disabled>Stop</button></div>
+<section class="voice-controls" aria-labelledby="voiceHeading"><div class="voice-heading"><div><h3 id="voiceHeading">Alien voice settings</h3><p>These voices are created inside Alien Talker, so the downloaded video does not require screen recording.</p></div></div>
+<div class="voice-select-row"><label for="voiceSelect">Character 1</label><select id="voiceSelect"><option value="m3">Deep alien</option><option value="croak">Croaking alien</option><option value="whisper">Whispering alien</option><option value="m1">Classic robot</option></select><button id="testVoice" type="button">▶ Test</button></div>
+<div class="voice-select-row"><label for="voiceSelect2">Character 2</label><select id="voiceSelect2"><option value="f2">Bright alien</option><option value="m5">Low radio alien</option><option value="whisperf">Soft whisper alien</option><option value="m2">Classic robot</option></select><button id="testVoice2" type="button">▶ Test</button></div>
+<div class="voice-sliders">
+<label for="rate"><span>Speed <output id="rateValue" for="rate">0.80×</output></span><input id="rate" type="range" min="0.5" max="1.5" step="0.05" value="0.8"></label>
+<label for="pitch"><span>Pitch <output id="pitchValue" for="pitch">1.00</output></span><input id="pitch" type="range" min="0.5" max="2" step="0.05" value="1"></label>
+<label for="volume"><span>Volume <output id="volumeValue" for="volume">100%</output></span><input id="volume" type="range" min="0" max="1" step="0.05" value="1"></label>
+</div>
+<label class="speak-toggle"><input id="speak" type="checkbox" checked> Use the alien voices during preview</label></section>
+<p id="talkStatus" class="status" role="status">Map at least Neutral, then type or dictate a sentence.</p>
+</section>
+
+<section class="card export-card" aria-labelledby="exportHeading">
+<div class="step-title"><span>4</span><div><h2 id="exportHeading">Download the result</h2><p>Print the visemes in order, or make an MP4 conversation with the same alien voices used in the preview.</p></div></div>
+<div class="export-actions"><button id="downloadPng" type="button">Download sequence PNG</button><button id="downloadPdf" type="button">Download sequence PDF</button><button id="downloadMp4" class="primary" type="button">Download MP4 with sound</button></div>
+<p class="fine-print">Alien Talker creates the voices and animation directly. Students do not need screen-recording permission. The five-second opening pause is built in.</p>
+<section class="teacher-transfer" aria-labelledby="teacherTransferHeading"><div><h3 id="teacherTransferHeading">Send the project for rendering</h3><p>The email address is used only to open this message. It is not saved in the browser or project.</p></div><label for="teacherEmail">Teacher email</label><input id="teacherEmail" type="email" autocomplete="off" spellcheck="false" placeholder="teacher@school.org"><div class="transfer-actions"><button id="downloadProject" type="button">Download project file</button><button id="emailProject" type="button">Prepare email to teacher</button></div><p class="fine-print">The project downloads first, then an addressed email draft opens. Attach the downloaded <strong>alien-talker-project.zip</strong> file before sending.</p></section>
+<p id="exportStatus" class="status" role="status"></p>
+</section>
+</section>
+
+<aside class="preview-column">
+<section class="preview-card" aria-labelledby="previewHeading"><div class="preview-head"><div><p class="eyebrow">Live preview</p><h2 id="previewHeading">Your characters</h2></div><div class="preview-options"><label for="sceneLayout">Scene layout</label><select id="sceneLayout"><option value="side">Side by side</option><option value="alternate">Alternate speaker</option><option value="stacked">One above the other</option></select><strong id="currentShape">Neutral</strong></div></div><canvas id="preview" width="1280" height="720" aria-label="Preview of the uploaded characters speaking"></canvas><p>The selected layout is used in the preview and downloaded MP4. Unmapped sounds use Neutral.</p></section>
+<section class="bank-card" aria-labelledby="bankHeading"><div class="bank-head"><div><p class="eyebrow">Viseme viewer</p><h2 id="bankHeading">Your visemes</h2></div><span id="mappedCount">0 / 16 mapped</span></div><div id="mappedGrid" class="mapped-grid"></div></section>
+</aside>
+</div>
+</main>
+<script src="../vendor/jspdf.umd.min.js"></script>
+<script src="../vendor/mespeak.bundle.js"></script>
+<script src="../vendor/fflate.bundle.js"></script>
+<script type="module" src="./alien.js"></script>
+</body>
+</html>

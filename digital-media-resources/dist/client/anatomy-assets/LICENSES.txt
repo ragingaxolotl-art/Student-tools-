@@ -1,0 +1,13 @@
+FACE SCAN
+“3D face” by Cícero Moraes and Rodrigo Salazar.
+Source: https://commons.wikimedia.org/wiki/File:3D_face.stl
+License: Creative Commons Attribution-ShareAlike 4.0 International
+https://creativecommons.org/licenses/by-sa/4.0/
+Changes: mesh decimated for interactive web display; material and scale added in the viewer.
+
+HUMAN MOUTH
+“Human mouth detailed” by Mince.
+Source: https://commons.wikimedia.org/wiki/File:3D_model_of_the_human_mouth.stl
+License: Creative Commons Attribution 4.0 International
+https://creativecommons.org/licenses/by/4.0/
+Changes: connected parts separated into tissue, upper/lower teeth, and upper/lower gums; materials, scale, and interactive deformation added in the viewer.

@@ -34,6 +34,13 @@ jobs:
           unzip -q site.zip -d _site
           cp -R arena-lab _site/arena-lab
           cp site-overrides/version-nav.js _site/version-nav.js
+      - name: Add the latest Digital Media Resources alongside the original tools
+        run: |
+          cp -R digital-media-resources/dist/client _site/digital-media-resources
+          test -s _site/digital-media-resources/index.html
+          test -s _site/digital-media-resources/lighting/hand-data.js
+          test -s _site/digital-media-resources/bird/assets/alex.glb
+          test -s _site/arena-lab/index.html
       - name: Upload website
         uses: actions/upload-pages-artifact@v3
         with:

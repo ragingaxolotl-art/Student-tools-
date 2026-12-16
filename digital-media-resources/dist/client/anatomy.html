@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Realistic Anatomy · Digital Media Resources</title>
+<meta name="description" content="A protected interactive 3D human-mouth reference built from a detailed anatomical mesh.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23151b2b'/%3E%3Cpath d='M12 31c10-14 30-14 40 0-10 17-30 17-40 0Z' fill='%23f47486'/%3E%3Cpath d='M18 32c9-7 19-7 28 0-9 8-19 8-28 0Z' fill='%237a263b'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./version-nav.css">
+<link rel="stylesheet" href="./anatomy.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+</head>
+<body data-version="v15">
+<script src="./version-nav.js"></script>
+<main id="anatomyPage" class="anatomy-app" hidden>
+<header class="anatomy-header">
+<div><p class="eyebrow">Protected teacher resource · detailed 3D mesh</p><h1>Realistic Human Mouth</h1></div>
+<p>Rotate a photogrammetry face scan, then fade it to reveal a separate sculpted mouth, tongue, gums, and individual teeth.</p>
+</header>
+<section id="workspace" class="workspace">
+<section class="viewer" aria-label="Interactive anatomy model">
+<div class="viewbar">
+<div class="button-group" aria-label="Anatomy layers"><button data-layer="complete" aria-pressed="true">Real face</button><button data-layer="soft" aria-pressed="false">Mouth tissue</button><button data-layer="teeth" aria-pressed="false">Teeth & gums</button><button data-layer="xray" aria-pressed="false">Transparent face</button></div>
+<div class="button-group" aria-label="Camera views"><button data-camera="front">Front</button><button data-camera="three">¾ view</button><button data-camera="side">Profile</button><button id="resetView">Reset</button></div>
+</div>
+<div id="stage" class="stage"><canvas id="anatomyCanvas" tabindex="0" aria-label="Rotatable detailed 3D human mouth model"></canvas><div class="model-label"><span>Current view</span><strong id="viewName">Complete anatomical mesh</strong></div><div id="loading" class="loading">Loading detailed mesh…</div><div id="error" class="error" hidden role="alert"></div></div>
+<div class="scene-foot"><span>Drag the background to rotate</span><span>Scroll or pinch to zoom</span></div>
+</section>
+<aside class="controls" aria-label="Model controls">
+<div class="control-heading"><div><p class="eyebrow">Pose controls</p><h2>Shape the mouth</h2></div><button id="lockTab" class="quiet">Lock tab</button></div>
+<p class="control-note">This tab now uses a separate high-detail human-mouth mesh. The sliders deform that mesh instead of reusing the simplified viseme head.</p>
+<section class="control-section"><h3>Soft tissue</h3><div id="tissueSliders"></div></section>
+<section class="control-section"><h3>Jaw and tongue</h3><div id="movementSliders"></div><button id="resetPose" class="reset-pose">Reset anatomy</button></section>
+<section class="legend" aria-label="Anatomy colors"><h3>Structures</h3><div><span><i class="skin-dot"></i>Skin</span><span><i class="lip-dot"></i>Lips</span><span><i class="tongue-dot"></i>Tongue</span><span><i class="bone-dot"></i>Bone & teeth</span></div></section>
+<p class="disclaimer">Educational visual reference, not a clinical model. Face scan by Cícero Moraes and Rodrigo Salazar, adapted under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA 4.0</a>. “Human mouth detailed” by Mince, adapted under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>. Sources: <a href="https://commons.wikimedia.org/wiki/File:3D_face.stl" target="_blank" rel="noreferrer">face</a> and <a href="https://commons.wikimedia.org/wiki/File:3D_model_of_the_human_mouth.stl" target="_blank" rel="noreferrer">mouth</a>.</p>
+</aside>
+</section>
+</main>
+<script type="module" src="./anatomy.js"></script>
+</body>
+</html>
