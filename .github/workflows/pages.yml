@@ -48,3 +48,15 @@ jobs:
       - name: Publish website
         id: deployment
         uses: actions/deploy-pages@v4
+      - name: Check the public classroom links and model files
+        env:
+          PAGES_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          base="${PAGES_URL%/}/digital-media-resources"
+          for file in index.html version-nav.js lighting/index.html lighting/hand-data.js lighting/doll-data.js bird/index.html bird/assets/bird.glb shapes/index.html alien/index.html anatomy.html; do
+            link="$base/${file%index.html}"
+            curl --fail --silent --show-error --location --max-time 30 --retry 3 --retry-all-errors \
+              "$link?revision=$GITHUB_SHA" --output "$RUNNER_TEMP/published-file"
+            cmp "digital-media-resources/dist/client/$file" "$RUNNER_TEMP/published-file"
+            echo "Verified $link"
+          done
