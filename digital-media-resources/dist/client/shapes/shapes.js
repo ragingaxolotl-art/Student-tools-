@@ -70,27 +70,20 @@ for(let i=0;i<sphereVertices;i++) pens[0].toArray(sphereColors.array,i*3);
 geometries.sphere.setAttribute('color',sphereColors);
 const material = new THREE.MeshStandardMaterial({vertexColors:true, roughness:.48});
 const solid = new THREE.Mesh(geometries.rect,material);
-const floorY = -2.43;
-const down = new THREE.Vector3();
+const floorY = -1.27;
 const inverse = new THREE.Quaternion();
 
-function restOnFloor() {
-  // Find the lowest point in world space without changing the chosen rotation.
-  down.set(0,-1,0).applyQuaternion(inverse.copy(solid.quaternion).invert());
-  let extent = -Infinity;
-  if (solid.geometry === geometries.sphere) {
-    extent = solid.geometry.parameters.radius;
-  } else {
-    for (const {a,b} of solid.geometry.userData.edges) {
-      extent = Math.max(extent, down.dot(a), down.dot(b));
-    }
-  }
-  solid.position.y = floorY + extent;
+// Place the unrotated shape on the grid once. Rotation then uses the
+// mesh's fixed local origin, even when a corner passes below the grid line.
+function placeShape(geometry) {
+  solid.geometry = geometry;
+  if (!geometry.boundingBox) geometry.computeBoundingBox();
+  solid.position.set(0, floorY - geometry.boundingBox.min.y, 0);
 }
+placeShape(geometries.rect);
 scene.add(solid);
 
 function render() {
-  restOnFloor();
   $('ray').setAttribute('y2',100*(camera.top-solid.position.y)/(camera.top-camera.bottom)+'%');
   renderer.render(scene,camera);
   drawEdges();
@@ -112,7 +105,7 @@ function drawEdges() {
   if (solid.geometry === geometries.sphere) {
     ctx.arc(0,0,solid.geometry.parameters.radius,0,Math.PI*2);
   } else {
-    view.set(0,0,1).applyQuaternion(inverse);
+    view.set(0,0,1).applyQuaternion(inverse.copy(solid.quaternion).invert());
     for (const edge of solid.geometry.userData.edges) {
       const front = edge.normal.dot(view)>0, otherFront = edge.other.dot(view)>0;
       if (edge.crease ? !(front || otherFront) : front===otherFront) continue;
@@ -129,7 +122,7 @@ const shapeButtons = document.querySelectorAll('[data-shape]');
 for (const button of shapeButtons) {
   button.onclick = () => {
     const key = button.dataset.shape;
-    solid.geometry = geometries[key];
+    placeShape(geometries[key]);
     $('name').textContent = button.textContent;
     canvas.setAttribute('aria-label',button.textContent);
     for (const other of shapeButtons) other.setAttribute('aria-pressed', String(other===button));
@@ -217,10 +210,10 @@ $('guides').onchange = e => stage.classList.toggle('no-guide', !e.target.checked
 function resize() {
   const w = stage.clientWidth, h = stage.clientHeight;
   if (!w || !h) return;
-  // Anchor the floor to a major grid line. Leave room for the longest diagonal.
-  const ground = h - 62;
+  // Allow for the full sweep above and below the starting line.
+  const scale = Math.min(w/5.35, (h-(w>600 ? 32 : 110))/6.0);
+  const ground = Math.round(h/2 - floorY*scale);
   stage.style.backgroundPosition = 'center '+ground+'px';
-  const scale = Math.min(w/5.35,(ground-(w>600 ? 22 : 55))/4.88);
   camera.right = w/(2*scale);
   camera.left = -camera.right;
   camera.top = floorY + ground/scale;
