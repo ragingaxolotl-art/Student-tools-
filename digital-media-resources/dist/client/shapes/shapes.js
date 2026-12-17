@@ -12,7 +12,8 @@ const scene = new THREE.Scene();
 const camera = new THREE.OrthographicCamera(-3,3,3,-3,.1,40);
 camera.position.z = 12;
 const lamp = new THREE.PointLight(0xfff8ef, 100);
-scene.add(lamp, new THREE.HemisphereLight(0xe9f2ff, 0xd3def9, .95));
+const fill = new THREE.HemisphereLight(0xe9f2ff, 0xd3def9);
+scene.add(lamp, fill);
 
 // Use one color per geometric face. Triangles on a flat face share its
 // normal, and all side triangles on a cylinder or cone share one color.
@@ -176,13 +177,19 @@ function resetRotation() {
 $('resetRotation').onclick = resetRotation;
 
 const controls = ['X','Y','Z',''].map(suffix => $('light'+suffix));
+controls.push($('contrast'));
 function lightChanged() {
-  const [x,y,z,brightness] = controls.map(el=>el.valueAsNumber);
+  const [x,y,z,brightness,contrast] = controls.map(el=>el.valueAsNumber);
   for (const key of Object.keys(axes)) $('value'+key).value = $('light'+key).valueAsNumber.toFixed(1);
   $('value').value = brightness+'%';
+  $('contrastValue').value = contrast+'%';
+  // Change the balance of fill and key light while keeping lit faces readable.
+  // The previous lighting corresponds to the midpoint of the slider.
+  const balance = contrast/50;
+  fill.intensity = .95 * Math.pow(4,1-balance);
   lamp.position.set(x,y,z);
   // Limit intensity near the object so close highlights retain their color.
-  lamp.intensity = brightness/100 * Math.min(160,3.1 * lamp.position.lengthSq());
+  lamp.intensity = brightness/100 * Math.min(160,3.1 * lamp.position.lengthSq()) * Math.min(1.2,balance);
   positionGuide();
   $('sun').style.opacity = brightness ? '1' : '.45';
   render();

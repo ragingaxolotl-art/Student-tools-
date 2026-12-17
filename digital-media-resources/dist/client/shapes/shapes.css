@@ -61,7 +61,7 @@ main :focus-visible { outline:3px solid #2464ca; outline-offset:3px }
 }
 .solids svg { width:44px; height:38px; stroke:currentColor; fill:none; stroke-width:1.85; stroke-linejoin:round }
 aside section { padding:20px 22px }
-aside section+section { border-top:1px solid var(--edge); display:flex; flex-direction:column; flex:1; justify-content:space-between; gap:16px }
+aside section+section { border-top:1px solid var(--edge); display:flex; flex-direction:column; flex:1; justify-content:space-between; gap:10px }
 .heading, .axes, .control { display:flex; align-items:center; justify-content:space-between }
 .reset { font-size:.875rem; color:#2b53c6; padding:5px 9px; border-color:transparent }
 .axes { gap:8px; margin:15px 0 10px }
@@ -74,7 +74,7 @@ aside section+section { border-top:1px solid var(--edge); display:flex; flex-dir
 #toggleAuto { background:var(--blue); color:white; border-color:transparent; width:100%; min-height:44px }
 #toggleAuto:enabled:hover { background:#2245b1 }
 #toggleAuto:disabled { background:#edf1f7; color:#5b6980; cursor:default }
-.control { flex-wrap:wrap; row-gap:6px; font-weight:600; font-size:.965rem }
+.control { flex-wrap:wrap; row-gap:3px; font-weight:600; font-size:.965rem }
 output { color:var(--muted); font-variant-numeric:tabular-nums; font-size:.9rem }
 input[type=range] { margin:0; height:24px; width:100%; cursor:pointer }
 @media (max-width:1040px) {
