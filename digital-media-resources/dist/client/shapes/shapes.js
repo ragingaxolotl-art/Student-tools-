@@ -12,48 +12,117 @@ const scene = new THREE.Scene();
 const camera = new THREE.OrthographicCamera(-3,3,3,-3,.1,40);
 camera.position.z = 12;
 const lamp = new THREE.PointLight(0xfff8ef, 100);
-scene.add(lamp, new THREE.HemisphereLight(0xe9f2ff, 0xd3def9, .65));
+scene.add(lamp, new THREE.HemisphereLight(0xe9f2ff, 0xd3def9, .95));
 
-// Give the edges just enough width to catch a highlight as the box turns.
-function box(w,h,d) {
-  const geometry = new THREE.BoxGeometry(w,h,d,3,3,3);
-  const {position, normal} = geometry.attributes;
-  const radius = .042;
-  const limit = new THREE.Vector3(w/2-radius,h/2-radius,d/2-radius);
-  const min = limit.clone().negate();
-  const core = new THREE.Vector3(), vertex = new THREE.Vector3();
-  for (let i=0; i<position.count; i++) {
-    vertex.fromBufferAttribute(position, i);
-    // Move the interior rows right up to the bevel so each broad face stays flat.
-    for (const dim of ['x','y','z']) {
-      if (Math.abs(vertex[dim]) < limit[dim]) vertex[dim] = Math.sign(vertex[dim])*limit[dim];
+// Use one color per geometric face. Triangles on a flat face share its
+// normal, and all side triangles on a cylinder or cone share one color.
+const palette = [0xffaa36, 0xb38afc, 0x3bd5b3, 0xff5866, 0x548aff, 0xffdf52];
+const pens = palette.map(hex => new THREE.Color(hex));
+const ink = document.createElement('canvas');
+ink.setAttribute('aria-hidden', 'true');
+canvas.after(ink);
+const ctx = ink.getContext('2d');
+
+function prepare(source, curved = false) {
+  const geometry = source.toNonIndexed();
+  source.dispose();
+  const positions = geometry.attributes.position;
+  const colors = new THREE.BufferAttribute(new Float32Array(positions.count*3),3);
+  const faces = new Map(), edges = new Map();
+  const key = v => [v.x,v.y,v.z].map(n=>Math.round(n*10000)).join(',');
+  for (let i=0; i<positions.count; i+=3) {
+    const points = [0,1,2].map(j=>new THREE.Vector3().fromBufferAttribute(positions,i+j));
+    const normal = THREE.Triangle.getNormal(...points,new THREE.Vector3());
+    const id = curved && Math.abs(normal.y)<.999 ? 'side' : key(normal);
+    if (!faces.has(id)) faces.set(id,faces.size);
+    const color = pens[faces.get(id)];
+    for (let j=0; j<3; j++) {
+      colors.setXYZ(i+j,color.r,color.g,color.b);
+      const a = points[j], b = points[(j+1)%3];
+      const edgeKey = [key(a),key(b)].sort().join('/');
+      if (!edges.has(edgeKey)) edges.set(edgeKey,{a,b,normal,id});
+      else {
+        const edge = edges.get(edgeKey);
+        edge.other = normal;
+        edge.crease = edge.id !== id;
+      }
     }
-    core.copy(vertex).clamp(min,limit);
-    vertex.sub(core).normalize();
-    normal.setXYZ(i,vertex.x,vertex.y,vertex.z);
-    vertex.multiplyScalar(radius).add(core);
-    position.setXYZ(i,vertex.x,vertex.y,vertex.z);
   }
+  geometry.setAttribute('color',colors);
+  // Smooth surfaces keep their lighting normals. Prisms need flat faces.
+  if (!curved) geometry.computeVertexNormals();
+  geometry.userData.edges = [...edges.values()].filter(e=>e.crease || e.normal.dot(e.other)<.999999);
   return geometry;
 }
 
 const geometries = {
-  rect: box(3.8,2.45,1.65),
-  cube: box(2.8,2.8,2.8),
-  triPrism: new THREE.CylinderGeometry(1.75,1.75,3.4,3).rotateZ(Math.PI/2),
-  cylinder: new THREE.CylinderGeometry(1.55,1.55,3.15,128),
-  cone: new THREE.ConeGeometry(1.75,3.4,128),
-  pyramid: new THREE.ConeGeometry(1.85,3.4,4).rotateY(Math.PI/4),
+  rect: prepare(new THREE.BoxGeometry(3.8,2.45,1.65)),
+  cube: prepare(new THREE.BoxGeometry(2.8,2.8,2.8)),
+  triPrism: prepare(new THREE.CylinderGeometry(1.75,1.75,3.4,3).rotateX(-Math.PI/2)),
+  cylinder: prepare(new THREE.CylinderGeometry(1.55,1.55,3.15,128),true),
+  cone: prepare(new THREE.ConeGeometry(1.75,3.4,128),true),
+  pyramid: prepare(new THREE.ConeGeometry(1.85,3.4,4).rotateY(Math.PI/4)),
   sphere: new THREE.SphereGeometry(1.75,96,64)
 };
-const material = new THREE.MeshStandardMaterial({color:0x668bed, roughness:.48});
+const sphereVertices = geometries.sphere.attributes.position.count;
+const sphereColors = new THREE.BufferAttribute(new Float32Array(sphereVertices*3),3);
+for(let i=0;i<sphereVertices;i++) pens[0].toArray(sphereColors.array,i*3);
+geometries.sphere.setAttribute('color',sphereColors);
+const material = new THREE.MeshStandardMaterial({vertexColors:true, roughness:.48});
 const solid = new THREE.Mesh(geometries.rect,material);
-const initial = new THREE.Quaternion().setFromEuler(new THREE.Euler(.36,-.58,0));
-solid.quaternion.copy(initial);
+const floorY = -2.43;
+const down = new THREE.Vector3();
+const inverse = new THREE.Quaternion();
+
+function restOnFloor() {
+  // Find the lowest point in world space without changing the chosen rotation.
+  down.set(0,-1,0).applyQuaternion(inverse.copy(solid.quaternion).invert());
+  let extent = -Infinity;
+  if (solid.geometry === geometries.sphere) {
+    extent = solid.geometry.parameters.radius;
+  } else {
+    for (const {a,b} of solid.geometry.userData.edges) {
+      extent = Math.max(extent, down.dot(a), down.dot(b));
+    }
+  }
+  solid.position.y = floorY + extent;
+}
 scene.add(solid);
 
 function render() {
+  restOnFloor();
+  $('ray').setAttribute('y2',100*(camera.top-solid.position.y)/(camera.top-camera.bottom)+'%');
   renderer.render(scene,camera);
+  drawEdges();
+}
+
+const view = new THREE.Vector3(), a = new THREE.Vector3(), b = new THREE.Vector3();
+function drawEdges() {
+  // These solids are convex. A crease is visible if either adjacent face
+  // faces the camera. Smooth sides only show their outer contour.
+  const scale = ink.width/(2*camera.right);
+  ctx.setTransform(1,0,0,1,0,0);
+  ctx.clearRect(0,0,ink.width,ink.height);
+  const scaleY = ink.height/(camera.top-camera.bottom);
+  ctx.setTransform(scale,0,0,-scaleY,ink.width/2,(camera.top-solid.position.y)*scaleY);
+  ctx.lineWidth = 2.6*renderer.getPixelRatio()/scale;
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = '#000';
+  ctx.beginPath();
+  if (solid.geometry === geometries.sphere) {
+    ctx.arc(0,0,solid.geometry.parameters.radius,0,Math.PI*2);
+  } else {
+    view.set(0,0,1).applyQuaternion(inverse);
+    for (const edge of solid.geometry.userData.edges) {
+      const front = edge.normal.dot(view)>0, otherFront = edge.other.dot(view)>0;
+      if (edge.crease ? !(front || otherFront) : front===otherFront) continue;
+      a.copy(edge.a).applyQuaternion(solid.quaternion);
+      b.copy(edge.b).applyQuaternion(solid.quaternion);
+      ctx.moveTo(a.x,a.y);
+      ctx.lineTo(b.x,b.y);
+    }
+  }
+  ctx.stroke();
 }
 
 const shapeButtons = document.querySelectorAll('[data-shape]');
@@ -61,12 +130,10 @@ for (const button of shapeButtons) {
   button.onclick = () => {
     const key = button.dataset.shape;
     solid.geometry = geometries[key];
-    material.flatShading = key==='triPrism' || key==='pyramid';
-    material.needsUpdate = true;
     $('name').textContent = button.textContent;
     canvas.setAttribute('aria-label',button.textContent);
     for (const other of shapeButtons) other.setAttribute('aria-pressed', String(other===button));
-    render();
+    resetRotation();
   };
 }
 
@@ -107,12 +174,13 @@ for (const button of axisButtons) {
   };
 }
 $('toggleAuto').onclick = () => play(!running);
-$('resetRotation').onclick = () => {
+function resetRotation() {
   axis = null;
   play(false);
-  solid.quaternion.copy(initial);
+  solid.quaternion.identity();
   render();
-};
+}
+$('resetRotation').onclick = resetRotation;
 
 const controls = ['X','Y','Z',''].map(suffix => $('light'+suffix));
 function lightChanged() {
@@ -149,13 +217,18 @@ $('guides').onchange = e => stage.classList.toggle('no-guide', !e.target.checked
 function resize() {
   const w = stage.clientWidth, h = stage.clientHeight;
   if (!w || !h) return;
-  const scale = Math.min(w/5.75, (h-(w>600 ? 58 : 100))/4.94);
+  // Anchor the floor to a major grid line. Leave room for the longest diagonal.
+  const ground = h - 62;
+  stage.style.backgroundPosition = 'center '+ground+'px';
+  const scale = Math.min(w/5.35,(ground-(w>600 ? 22 : 55))/4.88);
   camera.right = w/(2*scale);
   camera.left = -camera.right;
-  camera.top = h/(2*scale);
-  camera.bottom = -camera.top;
+  camera.top = floorY + ground/scale;
+  camera.bottom = floorY - (h-ground)/scale;
   camera.updateProjectionMatrix();
   renderer.setSize(w,h,false);
+  ink.width = canvas.width;
+  ink.height = canvas.height;
   positionGuide();
   render();
 }
