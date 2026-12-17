@@ -1,121 +1,164 @@
 import * as THREE from 'three';
 
-const solidCanvas=document.getElementById('solidCanvas');
-const projectionCanvas=document.getElementById('projectionCanvas');
-const solidRenderer=new THREE.WebGLRenderer({canvas:solidCanvas,antialias:true});
-const projectionRenderer=new THREE.WebGLRenderer({canvas:projectionCanvas,antialias:true,alpha:true});
-solidRenderer.setPixelRatio(Math.min(devicePixelRatio,2));
-projectionRenderer.setPixelRatio(Math.min(devicePixelRatio,2));
-solidRenderer.outputColorSpace=projectionRenderer.outputColorSpace=THREE.SRGBColorSpace;
-solidRenderer.shadowMap.enabled=true;
-solidRenderer.shadowMap.type=THREE.PCFSoftShadowMap;
+const $ = id => document.getElementById(id);
+const canvas = $('solidCanvas');
+const stage = $('stage');
+const renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true});
+// The graph paper is CSS behind the transparent canvas. It never receives light or shadows.
+renderer.setClearColor(0, 0);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.toneMapping = THREE.NeutralToneMapping;
+const scene = new THREE.Scene();
+const camera = new THREE.OrthographicCamera(-3,3,3,-3,.1,40);
+camera.position.z = 12;
+const lamp = new THREE.PointLight(0xfff8ef, 100);
+scene.add(lamp, new THREE.HemisphereLight(0xe9f2ff, 0xd3def9, .65));
 
-const solidScene=new THREE.Scene();solidScene.background=new THREE.Color(0x172135);
-const projectionScene=new THREE.Scene();projectionScene.background=null;
-const camera=new THREE.PerspectiveCamera(38,1,.1,100);camera.position.set(0,0,9);camera.lookAt(0,0,0);
-const projectionCamera=new THREE.OrthographicCamera(-3.6,3.6,3.6,-3.6,.1,100);projectionCamera.position.set(0,0,10);projectionCamera.lookAt(0,0,0);
-
-const ambient=new THREE.HemisphereLight(0xdbe8ff,0x172135,.72);solidScene.add(ambient);
-const directional=new THREE.DirectionalLight(0xffffff,3.2);directional.position.set(-5,5,7);directional.castShadow=true;solidScene.add(directional);
-const projectionAmbient=new THREE.AmbientLight(0xffffff,.65);projectionScene.add(projectionAmbient);
-const projectionLight=new THREE.DirectionalLight(0xffffff,2.8);projectionLight.position.copy(directional.position);projectionScene.add(projectionLight);
-const floor=new THREE.Mesh(new THREE.CircleGeometry(4.5,64),new THREE.ShadowMaterial({color:0x050811,opacity:.26}));floor.rotation.x=-Math.PI/2;floor.position.y=-2.05;floor.receiveShadow=true;solidScene.add(floor);
-
-const palette=[0x416fe0,0xffb454,0x6fd5d0,0xef5c64,0x8d6ce8,0xf5d35f,0x38a97b,0xf58ba8];
-const materialSet=()=>palette.map(color=>new THREE.MeshStandardMaterial({color,roughness:.62,metalness:.04,side:THREE.DoubleSide,flatShading:true}));
-let solidGroup,projectionGroup,currentGeometry,currentShape='rect';
-const rotation={x:0,y:0,z:0};
-let targetRotation={...rotation},auto=false,autoAxis='y',dragging=false,lastPointer={x:0,y:0},cameraDistance=9;
-const cameraDirection=new THREE.Vector3(0,0,1),cameraUp=new THREE.Vector3(0,1,0);
-
-function makeGeometry(type){
-  let geometry;
-  if(type==='rect')geometry=new THREE.BoxGeometry(3.8,2.45,1.65);
-  if(type==='cube')geometry=new THREE.BoxGeometry(2.8,2.8,2.8);
-  if(type==='triPrism'){geometry=new THREE.CylinderGeometry(1.75,1.75,3.4,3,1,false);geometry.rotateZ(Math.PI/2)}
-  if(type==='cylinder')geometry=new THREE.CylinderGeometry(1.55,1.55,3.15,48,1,false);
-  if(type==='cone')geometry=new THREE.ConeGeometry(1.75,3.4,48);
-  if(type==='pyramid')geometry=new THREE.ConeGeometry(1.85,3.4,4);geometry.rotateY(Math.PI/4);
-  if(type==='sphere')geometry=new THREE.SphereGeometry(1.75,48,32);
-  geometry.computeBoundingBox();geometry.computeVertexNormals();return geometry;
-}
-function meshGroup(geometry,projection=false){
-  const group=new THREE.Group();
-  const mats=materialSet();
-  if(projection)mats.forEach(m=>{m.roughness=.9;m.metalness=0});
-  const mesh=new THREE.Mesh(geometry,geometry.groups.length?mats:mats[0]);mesh.castShadow=!projection;mesh.receiveShadow=!projection;group.add(mesh);
-  const edges=new THREE.LineSegments(new THREE.EdgesGeometry(geometry,18),new THREE.LineBasicMaterial({color:projection?0x243555:0x0b1020,transparent:true,opacity:projection?.92:.66}));
-  group.add(edges);return group;
-}
-function setShape(type){
-  if(solidGroup)solidScene.remove(solidGroup);if(projectionGroup)projectionScene.remove(projectionGroup);
-  currentShape=type;currentGeometry=makeGeometry(type);solidGroup=meshGroup(currentGeometry,false);projectionGroup=meshGroup(currentGeometry,true);solidScene.add(solidGroup);projectionScene.add(projectionGroup);updateGroups();updateReadout();
-}
-function updateGroups(){for(const group of [solidGroup,projectionGroup])if(group)group.rotation.set(rotation.x,rotation.y,rotation.z)}
-function degrees(radians){let value=Math.round(THREE.MathUtils.radToDeg(radians)%360);if(value<0)value+=360;return value}
-function projectedBounds(){
-  const box=currentGeometry.boundingBox;const points=[];
-  for(const x of [box.min.x,box.max.x])for(const y of [box.min.y,box.max.y])for(const z of [box.min.z,box.max.z])points.push(new THREE.Vector3(x,y,z));
-  const matrix=new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(rotation.x,rotation.y,rotation.z));
-  const coords=points.map(p=>p.applyMatrix4(matrix).project(projectionCamera));
-  return {w:(Math.max(...coords.map(p=>p.x))-Math.min(...coords.map(p=>p.x)))*3.6,h:(Math.max(...coords.map(p=>p.y))-Math.min(...coords.map(p=>p.y)))*3.6};
-}
-function edgeOnLabel(){
-  if(!['rect','cube'].includes(currentShape))return '';
-  const euler=new THREE.Euler(rotation.x,rotation.y,rotation.z),view=new THREE.Vector3();projectionCamera.getWorldDirection(view);
-  const normals=[['front face',new THREE.Vector3(0,0,1)],['side face',new THREE.Vector3(1,0,0)],['top face',new THREE.Vector3(0,1,0)]];
-  const hit=normals.find(([,n])=>Math.abs(n.applyEuler(euler).dot(view))<.025);
-  return hit?`The ${hit[0]} is edge-on, so its 2D projection has collapsed to a line.`:'';
-}
-function updateReadout(){
-  if(!currentGeometry)return;
-  document.getElementById('rotationReadout').textContent=`X ${degrees(rotation.x)}° · Y ${degrees(rotation.y)}° · Z ${degrees(rotation.z)}°`;
-  const b=projectedBounds();document.getElementById('sizeReadout').textContent=`${b.w.toFixed(1)} × ${b.h.toFixed(1)} projected units`;
-  const edge=edgeOnLabel();document.getElementById('observation').textContent=edge||'Several faces overlap in the flat view. Their depth is no longer recorded.';
-}
-function setProjection(value){
-  const positions={front:[0,0,10],side:[10,0,0],top:[0,10,0.001]};
-  const up=value==='top'?[0,0,-1]:[0,1,0];
-  projectionCamera.position.set(...positions[value]);projectionCamera.up.set(...up);projectionCamera.lookAt(0,0,0);projectionCamera.updateMatrixWorld();
-  cameraDirection.set(...positions[value]).normalize();cameraUp.set(...up);camera.up.copy(cameraUp);camera.position.copy(cameraDirection).multiplyScalar(cameraDistance);camera.lookAt(0,0,0);camera.updateMatrixWorld();
-  updateReadout();
-}
-function setLight(value){
-  const positions={frontLeft:[-5,5,7],frontRight:[5,5,7],above:[0,9,1],below:[0,-7,4],behind:[0,3,-8],flat:[0,4,7]};directional.position.set(...positions[value]);projectionLight.position.copy(directional.position);
-  const flat=value==='flat';ambient.intensity=flat?1.5:.72;directional.intensity=(Number(document.getElementById('lightStrength').value)/100)*(flat?1.35:4);projectionAmbient.intensity=flat?1.25:.65;projectionLight.intensity=directional.intensity*.85;
-}
-const renderSize={sw:0,sh:0,pw:0,ph:0};
-function resize(){
-  const sr=solidCanvas.getBoundingClientRect(),pr=projectionCanvas.getBoundingClientRect();
-  const sw=Math.max(1,Math.round(sr.width)),sh=Math.max(1,Math.round(sr.height)),pw=Math.max(1,Math.round(pr.width)),ph=Math.max(1,Math.round(pr.height));
-  if(renderSize.sw!==sw||renderSize.sh!==sh){renderSize.sw=sw;renderSize.sh=sh;solidRenderer.setSize(sw,sh,false);camera.aspect=sw/sh;camera.updateProjectionMatrix()}
-  if(renderSize.pw!==pw||renderSize.ph!==ph){renderSize.pw=pw;renderSize.ph=ph;projectionRenderer.setSize(pw,ph,false);const aspect=pw/ph;projectionCamera.left=-3.6*aspect;projectionCamera.right=3.6*aspect;projectionCamera.top=3.6;projectionCamera.bottom=-3.6;projectionCamera.updateProjectionMatrix()}
-}
-function animate(){
-  requestAnimationFrame(animate);resize();
-  if(auto){targetRotation[autoAxis]+=.008}
-  let changed=false;for(const axis of ['x','y','z']){const delta=targetRotation[axis]-rotation[axis];if(Math.abs(delta)>.0002){rotation[axis]+=delta*(auto ? .28 : .14);changed=true}else rotation[axis]=targetRotation[axis]}
-  if(changed){updateGroups();updateReadout()}
-  camera.up.copy(cameraUp);camera.position.copy(cameraDirection).multiplyScalar(cameraDistance);camera.lookAt(0,0,0);
-  solidRenderer.render(solidScene,camera);projectionRenderer.render(projectionScene,projectionCamera);
+// Give the edges just enough width to catch a highlight as the box turns.
+function box(w,h,d) {
+  const geometry = new THREE.BoxGeometry(w,h,d,3,3,3);
+  const {position, normal} = geometry.attributes;
+  const radius = .042;
+  const limit = new THREE.Vector3(w/2-radius,h/2-radius,d/2-radius);
+  const min = limit.clone().negate();
+  const core = new THREE.Vector3(), vertex = new THREE.Vector3();
+  for (let i=0; i<position.count; i++) {
+    vertex.fromBufferAttribute(position, i);
+    // Move the interior rows right up to the bevel so each broad face stays flat.
+    for (const dim of ['x','y','z']) {
+      if (Math.abs(vertex[dim]) < limit[dim]) vertex[dim] = Math.sign(vertex[dim])*limit[dim];
+    }
+    core.copy(vertex).clamp(min,limit);
+    vertex.sub(core).normalize();
+    normal.setXYZ(i,vertex.x,vertex.y,vertex.z);
+    vertex.multiplyScalar(radius).add(core);
+    position.setXYZ(i,vertex.x,vertex.y,vertex.z);
+  }
+  return geometry;
 }
 
-document.getElementById('shapeSelect').addEventListener('change',e=>setShape(e.target.value));
-document.getElementById('projectionSelect').addEventListener('change',e=>setProjection(e.target.value));
-document.getElementById('lightSelect').addEventListener('change',e=>setLight(e.target.value));
-document.getElementById('lightStrength').addEventListener('input',e=>{document.getElementById('lightOutput').textContent=`${e.target.value}%`;setLight(document.getElementById('lightSelect').value)});
-document.querySelectorAll('[data-axis]').forEach(button=>button.addEventListener('click',()=>{const step=THREE.MathUtils.degToRad(Number(document.getElementById('stepSelect').value));targetRotation[button.dataset.axis]+=step*Number(button.dataset.direction)}));
-document.getElementById('stepSelect').addEventListener('change',e=>document.querySelectorAll('[data-axis]').forEach(button=>button.setAttribute('aria-label',`Rotate ${button.dataset.direction==='1'?'positive':'negative'} ${e.target.value} degrees on the ${button.dataset.axis.toUpperCase()} axis`)));
-document.getElementById('resetRotation').addEventListener('click',()=>{targetRotation={x:0,y:0,z:0};auto=false;syncAutoButton()});
-document.getElementById('edgeOn').addEventListener('click',()=>{targetRotation={x:0,y:Math.PI/2,z:0};auto=false;syncAutoButton()});
-document.getElementById('autoAxis').addEventListener('change',e=>autoAxis=e.target.value);
-document.getElementById('toggleAuto').addEventListener('click',()=>{auto=!auto;syncAutoButton()});
-function syncAutoButton(){const button=document.getElementById('toggleAuto');button.setAttribute('aria-pressed',String(auto));button.textContent=auto?'❚❚ Pause':'▶ Play'}
+const geometries = {
+  rect: box(3.8,2.45,1.65),
+  cube: box(2.8,2.8,2.8),
+  triPrism: new THREE.CylinderGeometry(1.75,1.75,3.4,3).rotateZ(Math.PI/2),
+  cylinder: new THREE.CylinderGeometry(1.55,1.55,3.15,128),
+  cone: new THREE.ConeGeometry(1.75,3.4,128),
+  pyramid: new THREE.ConeGeometry(1.85,3.4,4).rotateY(Math.PI/4),
+  sphere: new THREE.SphereGeometry(1.75,96,64)
+};
+const material = new THREE.MeshStandardMaterial({color:0x668bed, roughness:.48});
+const solid = new THREE.Mesh(geometries.rect,material);
+const initial = new THREE.Quaternion().setFromEuler(new THREE.Euler(.36,-.58,0));
+solid.quaternion.copy(initial);
+scene.add(solid);
 
-solidCanvas.addEventListener('pointerdown',e=>{dragging=true;lastPointer={x:e.clientX,y:e.clientY};solidCanvas.setPointerCapture(e.pointerId);solidCanvas.classList.add('dragging')});
-solidCanvas.addEventListener('pointermove',e=>{if(!dragging)return;const dx=e.clientX-lastPointer.x,dy=e.clientY-lastPointer.y;targetRotation.y+=dx*.012;targetRotation.x+=dy*.012;lastPointer={x:e.clientX,y:e.clientY}});
-const endDrag=e=>{dragging=false;solidCanvas.classList.remove('dragging');if(e.pointerId!==undefined&&solidCanvas.hasPointerCapture(e.pointerId))solidCanvas.releasePointerCapture(e.pointerId)};
-solidCanvas.addEventListener('pointerup',endDrag);solidCanvas.addEventListener('pointercancel',endDrag);
-solidCanvas.addEventListener('wheel',e=>{e.preventDefault();cameraDistance=THREE.MathUtils.clamp(cameraDistance+Math.sign(e.deltaY)*.55,6,14)},{passive:false});
+function render() {
+  renderer.render(scene,camera);
+}
 
-setShape('rect');setProjection('front');setLight('frontLeft');animate();
+const shapeButtons = document.querySelectorAll('[data-shape]');
+for (const button of shapeButtons) {
+  button.onclick = () => {
+    const key = button.dataset.shape;
+    solid.geometry = geometries[key];
+    material.flatShading = key==='triPrism' || key==='pyramid';
+    material.needsUpdate = true;
+    $('name').textContent = button.textContent;
+    canvas.setAttribute('aria-label',button.textContent);
+    for (const other of shapeButtons) other.setAttribute('aria-pressed', String(other===button));
+    render();
+  };
+}
+
+const axes = {
+  X: new THREE.Vector3(1,0,0),
+  Y: new THREE.Vector3(0,1,0),
+  Z: new THREE.Vector3(0,0,1)
+};
+const axisButtons = document.querySelectorAll('[data-axis]');
+let axis = null, running = false, lastTime = 0, frame = 0;
+function tick(now) {
+  if (!running) return;
+  const delta = Math.min((now-lastTime)/1000,.05);
+  lastTime = now;
+  // Fixed world axes keep X horizontal and Y vertical after any sequence of turns.
+  solid.rotateOnWorldAxis(axes[axis], Math.PI/6 * delta);
+  solid.quaternion.normalize();
+  render();
+  frame = requestAnimationFrame(tick);
+}
+function play(active) {
+  cancelAnimationFrame(frame);
+  running = active;
+  if (running) {
+    lastTime = performance.now();
+    frame = requestAnimationFrame(tick);
+  }
+  $('toggleAuto').disabled = !axis;
+  $('toggleAuto').textContent = running || !axis ? 'Pause' : 'Resume';
+  $('state').classList.toggle('running',running);
+  $('state').textContent = axis ? axis+' axis · '+(running?'Rotating':'Paused') : 'Paused';
+  for (const b of axisButtons) b.setAttribute('aria-pressed', String(axis===b.dataset.axis));
+}
+for (const button of axisButtons) {
+  button.onclick = () => {
+    axis = button.dataset.axis;
+    play(true);
+  };
+}
+$('toggleAuto').onclick = () => play(!running);
+$('resetRotation').onclick = () => {
+  axis = null;
+  play(false);
+  solid.quaternion.copy(initial);
+  render();
+};
+
+const controls = ['X','Y','Z',''].map(suffix => $('light'+suffix));
+function lightChanged() {
+  const [x,y,z,brightness] = controls.map(el=>el.valueAsNumber);
+  for (const key of Object.keys(axes)) $('value'+key).value = $('light'+key).valueAsNumber.toFixed(1);
+  $('value').value = brightness+'%';
+  lamp.position.set(x,y,z);
+  // Limit intensity near the object so close highlights retain their color.
+  lamp.intensity = brightness/100 * Math.min(160,3.1 * lamp.position.lengthSq());
+  positionGuide();
+  $('sun').style.opacity = brightness ? '1' : '.45';
+  render();
+}
+
+function positionGuide() {
+  // Preserve the direction to the lamp even on tall or very wide screens.
+  const {x,y} = lamp.position;
+  const w = stage.clientWidth, h = stage.clientHeight;
+  const unit = Math.min(w,h)/10;
+  const scale = Math.min(unit,(w/2-28)/(Math.abs(x)||1),(h/2-65)/(Math.abs(y)||1));
+  const left = (w/2+x*scale)+'px', top = (h/2-y*scale)+'px';
+  $('sun').style.left = left;
+  $('sun').style.top = top;
+  $('ray').setAttribute('x1',left);
+  $('ray').setAttribute('y1',top);
+}
+for (const input of controls) input.oninput = lightChanged;
+$('resetLight').onclick = () => {
+  for (const input of controls) input.value = input.defaultValue;
+  lightChanged();
+};
+$('guides').onchange = e => stage.classList.toggle('no-guide', !e.target.checked);
+
+function resize() {
+  const w = stage.clientWidth, h = stage.clientHeight;
+  if (!w || !h) return;
+  const scale = Math.min(w/5.75, (h-(w>600 ? 58 : 100))/4.94);
+  camera.right = w/(2*scale);
+  camera.left = -camera.right;
+  camera.top = h/(2*scale);
+  camera.bottom = -camera.top;
+  camera.updateProjectionMatrix();
+  renderer.setSize(w,h,false);
+  positionGuide();
+  render();
+}
+new ResizeObserver(resize).observe(stage);
+resize();
+lightChanged();
