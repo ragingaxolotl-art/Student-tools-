@@ -2,7 +2,10 @@ const current=document.body.dataset.version||'v17';
 const path=location.pathname;
 const navScript=document.currentScript;
 const resourceRoot=new URL('./',navScript?.src||location.href);
-const resourceUrl=relative=>new URL(relative,resourceRoot).href;
+// Keep classroom links on GitHub Pages, including when the menu is embedded.
+// Local previews still navigate within their own copy.
+const linkRoot=resourceRoot.protocol==='https:'?'https://ragingaxolotl-art.github.io/Student-tools-/digital-media-resources/':resourceRoot;
+const resourceUrl=relative=>new URL(relative,linkRoot).href;
 const relativePath=decodeURIComponent(path).slice(decodeURIComponent(resourceRoot.pathname).length);
 const isShapes=relativePath.startsWith('shapes/');
 const isAnatomy=relativePath.startsWith('anatomy');

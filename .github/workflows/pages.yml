@@ -41,6 +41,13 @@ jobs:
           test -s _site/digital-media-resources/lighting/hand-data.js
           test -s _site/digital-media-resources/bird/assets/alex.glb
           test -s _site/arena-lab/index.html
+      - name: Reject old hosted-site links in classroom pages and guides
+        run: |
+          if grep -riEl --include='*.html' --include='*.css' --include='*.js' --include='*.mjs' --include='*.json' --include='*.md' \
+            'chatgpt\.(site|com)\b' _site README.md digital-media-resources/README.md; then
+            echo 'Replace hosted-site references with GitHub Pages links.'
+            exit 1
+          fi
       - name: Upload website
         uses: actions/upload-pages-artifact@v3
         with:
@@ -53,10 +60,11 @@ jobs:
           PAGES_URL: ${{ steps.deployment.outputs.page_url }}
         run: |
           base="${PAGES_URL%/}/digital-media-resources"
-          for file in index.html version-nav.js version-nav.css lab-sim/index.html lab-sim/lab-sim.css lab-sim/flask.webp lighting/index.html lighting/hand-data.js lighting/doll-data.js bird/index.html bird/assets/bird.glb shapes/index.html alien/index.html anatomy.html; do
+          for file in index.html version-nav.js version-nav.css lab-sim/index.html lab-sim/lab-sim.css lab-sim/flask.webp lighting/index.html lighting/hand-data.js lighting/doll-data.js bird/index.html bird/assets/bird.glb shapes/index.html alien/index.html anatomy.html versions/v{2..16}/index.html; do
             link="$base/${file%index.html}"
-            curl --fail --silent --show-error --location --max-time 30 --retry 3 --retry-all-errors \
-              "$link?revision=$GITHUB_SHA" --output "$RUNNER_TEMP/published-file"
+            status=$(curl --fail --silent --show-error --max-time 30 --retry 3 --retry-all-errors \
+              "$link?revision=$GITHUB_SHA" --output "$RUNNER_TEMP/published-file" --write-out '%{http_code}')
+            test "$status" = 200 || { echo "Expected a direct page at $link, got $status"; exit 1; }
             cmp "digital-media-resources/dist/client/$file" "$RUNNER_TEMP/published-file"
             echo "Verified $link"
           done
