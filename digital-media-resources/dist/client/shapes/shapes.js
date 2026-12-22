@@ -164,13 +164,11 @@ function chooseShape(button, predictFirst=false) {
   canvas.setAttribute('aria-label',name);
   for (const other of shapeButtons) other.setAttribute('aria-pressed', String(other===button));
   main.classList.toggle('penguin',isPenguin);
+  $('axisChoices').hidden = isPenguin;
+  $('horizontal').hidden = !isPenguin;
   $('predict').hidden = !isPenguin;
   mode = isPenguin && predictFirst ? 'predict' : 'free';
   resetRotation();
-  if (isPenguin && !predictFirst) {
-    axis = 'Y';
-    play(!reducedMotion.matches);
-  }
   resize();
 }
 for (const button of shapeButtons) button.onclick=()=>chooseShape(button);
@@ -229,21 +227,40 @@ const turns = [
 ];
 let mode='free', quarter=0, progress=0;
 const quarterAngle=Math.PI/2;
+let turnStart=0, turnDelta=quarterAngle;
 function updatePrompt() {
   let hint = defaultDirection;
+  const guided = mode==='predict' || mode==='turn' || mode==='compare';
   if (!primitive.visible) {
-    hint = 'Pause where the silhouette changes. Which views would you choose to show a full turn in a few frames?';
+    hint = 'Which parts of the face will you still see after a quarter turn?';
+    if (mode==='free' && running) hint='Pause where the outline changes. Which views would you choose for your loop?';
     if (mode==='predict') hint=turns[quarter][0];
     if (mode==='compare') hint=turns[quarter][1];
     if (mode==='turn') hint='Follow the beak and eyes as the head turns. Compare the new view with your sketch.';
   }
-  main.classList.toggle('predicting',mode!=='free');
-  $('predict').textContent=mode==='free'?'Predict a turn':'Free rotation';
+  main.classList.toggle('predicting',guided);
+  $('quarterTurns').hidden = primitive.visible || guided;
+  $('leftQuarter').disabled = $('rightQuarter').disabled = mode==='step';
+  $('predict').textContent=guided?'Free rotation':'Predict a turn';
   if ($('direction').textContent!==hint) $('direction').textContent=hint;
 }
+function startQuarterTurn(direction) {
+  if (primitive.visible || (mode!=='free' && mode!=='predict')) return;
+  // The head only rotates around Y. A manual step can start at any yaw,
+  // including a paused frame partway through a continuous spin.
+  const guided = mode==='predict';
+  turnStart = guided ? quarter*quarterAngle : 2*Math.atan2(solid.quaternion.y,solid.quaternion.w);
+  turnDelta = direction*quarterAngle;
+  mode = guided ? 'turn' : 'step';
+  progress=0;
+  if (reducedMotion.matches) finishTurn();
+  else play(true);
+}
+$('leftQuarter').onclick = () => startQuarterTurn(-1);
+$('rightQuarter').onclick = () => startQuarterTurn(1);
 function finishTurn() {
-  solid.quaternion.setFromAxisAngle(axes.Y,((quarter+1)%4)*quarterAngle);
-  mode='compare';
+  solid.quaternion.setFromAxisAngle(axes.Y,(turnStart+turnDelta)%(2*Math.PI));
+  mode=mode==='turn'?'compare':'free';
   play(false);
   render();
 }
@@ -251,11 +268,11 @@ function tick(now) {
   if (!running) return;
   const delta = Math.min((now-lastTime)/1000,.05);
   lastTime = now;
-  if (mode==='turn') {
-    progress = Math.min(1,progress + delta/2);
+  if (mode==='turn' || mode==='step') {
+    progress = Math.min(1,progress + delta/(mode==='turn' ? 2 : 1));
     if (progress===1) return finishTurn();
     const eased=progress*progress*(3-2*progress);
-    solid.quaternion.setFromAxisAngle(axes.Y,(quarter+eased)*quarterAngle);
+    solid.quaternion.setFromAxisAngle(axes.Y,turnStart+turnDelta*eased);
   } else {
     // The free rotation axes stay fixed in world space.
     solid.rotateOnWorldAxis(axes[axis], Math.PI/6 * delta);
@@ -273,7 +290,9 @@ function play(active) {
   }
   $('toggleAuto').disabled = !axis;
   $('toggleAuto').textContent = running || !axis ? 'Pause' : 'Resume';
-  if (mode==='predict') $('toggleAuto').textContent='Show quarter turn';
+  if (!primitive.visible && mode==='free' && !running) $('toggleAuto').textContent='Start spinning';
+  if (mode==='step' && !running) $('toggleAuto').textContent='Finish quarter turn';
+  if (mode==='predict') $('toggleAuto').textContent='Show quarter turn (90°)';
   if (mode==='compare') $('toggleAuto').textContent='Predict next turn';
   updatePrompt();
   $('state').classList.toggle('running',running);
@@ -282,6 +301,7 @@ function play(active) {
 }
 for (const button of axisButtons) {
   button.onclick = () => {
+    if (!primitive.visible) return;
     mode='free';
     axis = button.dataset.axis;
     play(true);
@@ -289,10 +309,7 @@ for (const button of axisButtons) {
 }
 $('toggleAuto').onclick = () => {
   if (mode==='predict') {
-    mode='turn';
-    progress=0;
-    if(reducedMotion.matches) finishTurn();
-    else play(true);
+    startQuarterTurn(1);
   } else if (mode==='compare') {
     quarter=(quarter+1)%4;
     mode='predict';
@@ -300,18 +317,19 @@ $('toggleAuto').onclick = () => {
   } else play(!running);
 };
 $('predict').onclick = () => {
-  if (mode==='free') {
+  if (mode==='free' || mode==='step') {
     mode='predict';
     resetRotation();
   } else {
     mode='free';
-    play(!reducedMotion.matches);
+    play(false);
   }
 };
 function resetRotation() {
   quarter=0;
-  if (mode!=='free') mode='predict';
-  axis = mode==='predict' ? 'Y' : null;
+  if (mode==='step') mode='free';
+  else if (mode!=='free') mode='predict';
+  axis = primitive.visible ? null : 'Y';
   play(false);
   solid.quaternion.identity();
   stripes.quaternion.identity();

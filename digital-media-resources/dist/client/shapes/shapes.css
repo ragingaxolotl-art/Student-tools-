@@ -65,7 +65,15 @@ aside section+section { border-top:1px solid var(--edge); display:flex; flex-dir
 .heading, .axes, .control { display:flex; align-items:center; justify-content:space-between }
 .reset { font-size:.875rem; color:#2b53c6; padding:5px 9px; border-color:transparent }
 .axes { gap:8px; margin:15px 0 10px }
+.axes[hidden] { display:none }
 .axes button { flex:1; padding:10px 1px; font-size:.94rem }
+#horizontal {
+  vertical-align:middle; margin-left:5px; padding:3px 9px; border-radius:6px;
+  background:#e0f6ef; color:#08654f; font-size:.86rem; letter-spacing:0;
+}
+#quarterTurns button { color:#244ab9; border-color:#b4c8f5 }
+#quarterTurns button:disabled { color:#5b6980; border-color:var(--edge); cursor:default }
+main.predicting #toggleAuto { margin-top:15px }
 .X, .Y, .Z { font-weight:800 }
 .X { color:#c33350 }
 .Y { color:#08765f }
