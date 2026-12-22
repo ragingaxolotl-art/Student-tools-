@@ -7,15 +7,18 @@
   <meta name="description" content="Rotate a solid about one axis at a time and explore how light changes its shading.">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23172135'/%3E%3Cpath d='m32 8 21 12v24L32 56 11 44V20Z' fill='%23365bd6'/%3E%3Cpath d='m32 8 21 12-21 12-21-12Z' fill='%236fd5d0'/%3E%3Cpath d='m32 32 21-12v24L32 56Z' fill='%23ffb454'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="../version-nav.css">
-  <link rel="stylesheet" href="./shapes.css?v=5">
+  <link rel="stylesheet" href="./shapes.css?v=6">
   <script type="importmap">{"imports":{"three":"../vendor/three.module.min.js"}}</script>
 </head>
 <body data-version="v15">
   <script src="../version-nav.js"></script>
   <main>
     <header>
-      <h1>3D Shape Rotator</h1>
-      <p id="direction" aria-live="polite">Choose an axis to turn the solid around its center. Watch which corners cross the starting grid line.</p>
+      <div>
+        <h1>3D Shape Rotator</h1>
+        <p class="frame-goal">You only need 5 frames per shape.</p>
+      </div>
+      <p id="direction" aria-live="polite">Choose X, Y, or Z. Turn 90° at a time or start spinning to see the views in between.</p>
     </header>
     <div class="workspace">
       <section class="viewer" aria-label="3D solid">
@@ -50,16 +53,16 @@
       <aside aria-label="Shape controls">
         <section>
           <div class="heading"><h2>Rotation <span id="horizontal" hidden>Y axis</span></h2><button class="reset" id="resetRotation" aria-label="Reset rotation">Reset</button></div>
-          <div id="axisChoices" class="axes" role="group" aria-label="Start rotation about one axis">
+          <div id="axisChoices" class="axes" role="group" aria-label="Choose a rotation axis">
             <button data-axis="X" aria-pressed="false"><span class="X">X</span> axis</button>
             <button data-axis="Y" aria-pressed="false"><span class="Y">Y</span> axis</button>
             <button data-axis="Z" aria-pressed="false"><span class="Z">Z</span> axis</button>
           </div>
-          <div id="quarterTurns" class="axes" role="group" aria-label="Horizontal quarter turns" hidden>
-            <button id="leftQuarter">Turn left 90°</button>
-            <button id="rightQuarter">Turn right 90°</button>
+          <div id="quarterTurns" class="axes" role="group" aria-label="Quarter turns">
+            <button id="leftQuarter" disabled>Turn −90°</button>
+            <button id="rightQuarter" disabled>Turn +90°</button>
           </div>
-          <button id="toggleAuto" disabled>Pause</button>
+          <button id="toggleAuto" disabled>Start spinning</button>
           <button id="predict" hidden>Predict a turn</button>
         </section>
         <section>
@@ -93,6 +96,6 @@
       </aside>
     </div>
   </main>
-  <script type="module" src="./shapes.js?v=8"></script>
+  <script type="module" src="./shapes.js?v=9"></script>
 </body>
 </html>
