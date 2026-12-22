@@ -74,6 +74,24 @@ const material = new THREE.MeshStandardMaterial({vertexColors:true, roughness:.4
 const solid = new THREE.Group();
 const primitive = new THREE.Mesh(geometries.rect,material);
 solid.add(primitive);
+
+// Two narrow belts on the same sphere. Separate radii keep their surfaces
+// from flickering where they cross, including at the poles.
+const stripes = new THREE.Group();
+function addStripe(color, emissive, offset, angle) {
+  const radius = geometries.sphere.parameters.radius + offset;
+  const belt = new THREE.SphereGeometry(radius, 160, 6, 0, 2*Math.PI, Math.PI/2-.08, .16);
+  // Keep the colored markings legible even at full shadow contrast.
+  const paint = new THREE.MeshStandardMaterial({color, emissive, roughness:.68});
+  const stripe = new THREE.Mesh(belt, paint);
+  stripe.rotation.z = angle;
+  stripes.add(stripe);
+}
+addStripe(0xfff9e6, 0x706e63, .002, 0);
+addStripe(0x10258d, 0x1d4a9d, .004, Math.PI/2);
+stripes.visible = false;
+primitive.add(stripes);
+
 let penguin;
 const floorY = -1.27;
 const inverse = new THREE.Quaternion();
@@ -130,6 +148,8 @@ const defaultDirection = $('direction').textContent;
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 function chooseShape(button, predictFirst=false) {
   const key = button.dataset.shape;
+  stripes.visible = false;
+  entered = '';
   const isPenguin = key === 'penguin';
   if (isPenguin && !penguin) {
     penguin = createPenguin();
@@ -154,6 +174,40 @@ function chooseShape(button, predictFirst=false) {
   resize();
 }
 for (const button of shapeButtons) button.onclick=()=>chooseShape(button);
+
+// Teacher demo. Only recognize the sequence on the sphere, leaving the
+// arrow keys available for adjusting light sliders and other form controls.
+const sequence = 'UUDDLRB';
+const steps = {ArrowUp:'U', ArrowDown:'D', ArrowLeft:'L', ArrowRight:'R', b:'B', B:'B'};
+let entered = '';
+window.addEventListener('blur', () => { entered = ''; });
+window.addEventListener('keydown', event => {
+  if (!primitive.visible || primitive.geometry !== geometries.sphere) return;
+  if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey ||
+      event.isComposing || event.target.isContentEditable ||
+      event.target.closest?.('input, textarea, select')) {
+    entered = '';
+    return;
+  }
+  if (event.key === 'Shift') return;
+  if (event.repeat) {
+    if (entered && steps[event.key]) event.preventDefault();
+    return;
+  }
+  const step = steps[event.key];
+  entered = step ? entered + step : '';
+  // Keep a partial match if the teacher starts over halfway through.
+  while (entered && !sequence.startsWith(entered)) entered = entered.slice(1);
+  if (!entered) return;
+  event.preventDefault();
+  if (entered !== sequence) return;
+  entered = '';
+  stripes.visible = !stripes.visible;
+  // Reveal a centered cross even mid-turn, then let the ball carry it.
+  if (stripes.visible) stripes.quaternion.copy(solid.quaternion).invert();
+  canvas.setAttribute('aria-label', stripes.visible ? 'Sphere with horizontal and vertical stripes' : 'Sphere');
+  render();
+});
 
 const axes = {
   X: new THREE.Vector3(1,0,0),
@@ -260,6 +314,7 @@ function resetRotation() {
   axis = mode==='predict' ? 'Y' : null;
   play(false);
   solid.quaternion.identity();
+  stripes.quaternion.identity();
   render();
 }
 $('resetRotation').onclick = resetRotation;
