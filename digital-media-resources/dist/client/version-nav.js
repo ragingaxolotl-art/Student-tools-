@@ -12,6 +12,8 @@ const isAnatomy=relativePath.startsWith('anatomy');
 const isAlien=relativePath.startsWith('alien/');
 const isBird=relativePath.startsWith('bird/');
 const isLighting=relativePath.startsWith('lighting/');
+const isPoem=relativePath.startsWith('poem-generator/');
+const showVersions=!isShapes&&!isAnatomy&&!isAlien&&!isBird&&!isLighting&&!isPoem;
 const ACCESS_HASH='37ba3881108bf3e48180350246c5959b9481633d0cb1d8694fb141dc74e5fe79';
 const ACCESS_KEY='resourceBetaAccess';
 const isGranted=()=>sessionStorage.getItem(ACCESS_KEY)==='granted'||sessionStorage.getItem('anatomyAccess')==='granted';
@@ -41,13 +43,13 @@ const brand=document.createElement('a');brand.className='resource-brand';brand.h
 brand.title='Back to Lab Sim';brand.setAttribute('aria-label','Digital Media Resources · All labs');
 brand.insertAdjacentHTML('afterbegin','<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="2" aria-hidden="true"><path d="m3 10 9-8 9 8v11h-6v-7H9v7H3z"/></svg>');
 const nav=document.createElement('nav');nav.className='resource-tabs';nav.setAttribute('aria-label','Resource tabs');
-for(const [relative,text,active] of [['./','Viseme Lab',!isShapes&&!isAnatomy&&!isAlien&&!isBird&&!isLighting],['alien/','Alien Talker',isAlien],['shapes/','3D Shapes',isShapes],['bird/','Bird Wing Lab',isBird],['lighting/','Lighting Lab',isLighting],['anatomy.html','Beta 🔒',isAnatomy]]){
+for(const [relative,text,active] of [['./','Viseme Lab',showVersions],['alien/','Alien Talker',isAlien],['shapes/','3D Shapes',isShapes],['bird/','Bird Wing Lab',isBird],['lighting/','Lighting Lab',isLighting],['poem-generator/','Poem Generator',isPoem],['anatomy.html','Beta 🔒',isAnatomy]]){
   const href=resourceUrl(relative),link=document.createElement('a');link.href=href;link.textContent=text;if(active)link.setAttribute('aria-current','page');
   if(relative==='anatomy.html')link.addEventListener('click',event=>{if(!isGranted()){event.preventDefault();requestAccess(()=>{location.href=href})}});
   nav.append(link);
 }
 wrapper.append(brand,nav);
-if(!isShapes&&!isAnatomy&&!isAlien&&!isBird&&!isLighting){
+if(showVersions){
   const versions=document.createElement('div');versions.className='version-picker';wrapper.append(versions);
   function showVersionSelect(){
     versions.replaceChildren();

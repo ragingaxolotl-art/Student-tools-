@@ -35,7 +35,8 @@ window.resourceAccess={isGranted,requestAccess,lock:lockAccess};
 const wrapper=document.createElement('header');wrapper.className='resource-bar';
 const brand=document.createElement('a');brand.className='resource-brand';brand.href=resourceUrl('./');brand.textContent='Digital Media Resources';
 const nav=document.createElement('nav');nav.className='resource-tabs';nav.setAttribute('aria-label','Resource tabs');
-for(const [relative,text,active] of [['./','Viseme Lab',!isShapes&&!isAnatomy&&!isAlien&&!isArena],['alien/','Alien Talker',isAlien],['shapes/','3D Shapes',isShapes],['arena-lab/','Arena Lab',isArena],['anatomy.html','Beta 🔒',isAnatomy]]){
+nav.style.flexWrap='wrap';
+for(const [relative,text,active] of [['./','Viseme Lab',!isShapes&&!isAnatomy&&!isAlien&&!isArena],['alien/','Alien Talker',isAlien],['shapes/','3D Shapes',isShapes],['arena-lab/','Arena Lab',isArena],['digital-media-resources/poem-generator/','Poem Generator',false],['anatomy.html','Beta 🔒',isAnatomy]]){
   const href=resourceUrl(relative),link=document.createElement('a');link.href=href;link.textContent=text;if(active)link.setAttribute('aria-current','page');
   if(relative==='anatomy.html')link.addEventListener('click',event=>{if(!isGranted()){event.preventDefault();requestAccess(()=>{location.href=href})}});
   nav.append(link);

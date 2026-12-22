@@ -2,6 +2,7 @@
 
 Digital media tools for classroom projects. Open [Lab Sim](https://ragingaxolotl-art.github.io/Student-tools-/digital-media-resources/lab-sim/) to choose a lab, or use a direct link:
 
+- [Poem Generator](https://ragingaxolotl-art.github.io/Student-tools-/digital-media-resources/poem-generator/)
 - [Lighting Lab](https://ragingaxolotl-art.github.io/Student-tools-/digital-media-resources/lighting/)
 - [3D Shapes](https://ragingaxolotl-art.github.io/Student-tools-/digital-media-resources/shapes/)
 - [Bird Wing Lab](https://ragingaxolotl-art.github.io/Student-tools-/digital-media-resources/bird/)

@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Poem Generator · Digital Media Resources</title>
+  <meta name="description" content="Turn your own words into a haiku, sonnet, acrostic or another poem. Revise it, read it aloud and save an illustrated copy.">
+  <link rel="icon" href="quill.svg">
+  <link rel="stylesheet" href="../version-nav.css">
+  <link rel="stylesheet" href="poem.css">
+  <link rel="preload" href="forest.webp" as="image">
+</head>
+<body>
+<script src="../version-nav.js"></script>
+<main>
+  <div class="intro">
+    <div class="identity"><img src="quill.svg" alt="" width="60" height="60">
+      <div><h1>Poem Generator</h1><p>Choose your words. Make each line your own.</p></div>
+    </div>
+    <div class="buttons">
+      <button id="tools" class="outline"><i data-icon="book"></i>Word tools</button>
+      <button id="history" class="outline"><i data-icon="history"></i>History</button>
+    </div>
+  </div>
+  <noscript>This tool needs JavaScript. Enable it in your browser to write a poem.</noscript>
+  <div class="desk">
+    <form id="generator" class="panel">
+      <div class="row">
+        <h2 id="typeLabel">Poem type</h2>
+        <button type="button" class="link" id="browse"><i data-icon="grid"></i>Browse all</button>
+      </div>
+      <button id="type" type="button" aria-haspopup="dialog" aria-labelledby="typeLabel typeName">
+        <span id="typeIcon"></span><span id="typeName">Quick poem</span><i data-icon="down"></i>
+      </button>
+      <p class="help" id="typeHelp"></p>
+      <div id="options" hidden>
+        <label id="characterLabel">Write about
+          <select id="character"><option value="thing">An animal or thing</option><option value="name">A character by name</option></select>
+        </label>
+        <label id="countLabel"><span id="countText">Stanzas</span>
+          <select id="count"></select>
+        </label>
+        <label id="shapeLabel">Shape
+          <select id="shape"><option value="diamond">Diamond</option><option value="hourglass">Hourglass</option></select>
+        </label>
+      </div>
+      <div class="row words">
+        <h2>Your words</h2>
+        <button id="surprise" class="link" type="button"><i data-icon="dice"></i>Surprise me</button>
+      </div>
+      <div id="words" class="inputs">
+        <div>
+          <label for="topic" id="topicLabel">Topic</label>
+          <div class="field"><input id="topic" maxlength="48" placeholder="fox" value="fox" autocomplete="off" required>
+            <button type="button" data-shuffle="topic" aria-label="Suggest another topic" title="Suggest another topic"><i data-icon="shuffle"></i></button>
+          </div>
+        </div>
+        <div>
+          <label for="detail">Adjective</label>
+          <div class="field"><input id="detail" required maxlength="32" placeholder="quiet" value="quiet" autocomplete="off">
+            <button type="button" data-shuffle="detail" aria-label="Suggest another describing word" title="Suggest another describing word"><i data-icon="shuffle"></i></button>
+          </div>
+        </div>
+        <div id="placeField">
+          <label for="place">Place</label>
+          <div class="field"><input id="place" required maxlength="48" placeholder="pine forest" value="pine forest" autocomplete="off">
+            <button type="button" data-shuffle="place" aria-label="Suggest another place" title="Suggest another place"><i data-icon="shuffle"></i></button>
+          </div>
+        </div>
+        <div id="moodField">
+          <label for="mood">Mood</label>
+          <select id="mood"><option value="dreamy">Dreamy</option><option value="funny">Funny</option><option value="mystery">Mysterious</option><option value="bold">Adventurous</option></select>
+        </div>
+      </div>
+      <div class="row wordActions">
+        <button id="clearWords" class="link" type="button">Clear words</button>
+        <button id="fillWords" class="link" type="button"><i data-icon="stars"></i>Fill blanks</button>
+      </div>
+      <p class="error" id="error" role="alert"></p>
+      <button class="primary" id="generate"><i data-icon="stars"></i>Generate poem</button>
+    </form>
+    <section aria-label="Poem preview" id="preview" tabindex="-1">
+      <div class="panel sheet">
+        <div class="toolbar">
+          <label class="art"><i data-icon="picture"></i>
+            <select id="art" aria-label="Illustration">
+              <option value="forest">Forest</option><option value="coast">Ocean</option>
+              <option value="sky">Balloons</option><option value="plain">Plain paper</option>
+            </select>
+          </label>
+          <div class="buttons">
+            <button id="edit"><i data-icon="edit"></i>Edit</button>
+            <button id="listen"><i data-icon="sound"></i><span>Listen</span></button>
+            <button id="copy"><i data-icon="copy"></i>Copy</button>
+            <div class="menu">
+              <button id="save" aria-expanded="false" aria-controls="exportMenu"><i data-icon="download"></i>Save<i data-icon="down"></i></button>
+              <div class="popover" id="exportMenu" hidden>
+                <button id="picture"><i data-icon="picture"></i>Save picture (.png)</button>
+                <button id="text"><i data-icon="page"></i>Save text (.txt)</button>
+                <button id="print"><i data-icon="printer"></i>Print or save PDF</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <article id="paper" class="paper" data-art="forest">
+          <img class="illustration" id="illustration" src="forest.webp" alt="">
+          <div id="writing">
+            <h2 id="poemTitle"></h2>
+            <p id="byline" hidden></p>
+            <div class="ornament" aria-hidden="true"><span></span></div>
+            <div id="poem"></div>
+          </div>
+        </article>
+      </div>
+      <div class="caption">
+        <span id="summary"></span>
+        <div class="buttons">
+          <button id="undo" title="Previous draft" aria-label="Previous draft"><i data-icon="undo"></i></button>
+          <button id="redo" title="Next draft" aria-label="Next draft"><i data-icon="redo"></i></button>
+          <button id="another" class="link"><i data-icon="refresh"></i>Try another</button>
+        </div>
+      </div>
+      <p id="hint" class="help" hidden></p>
+      <section class="panel continuation" id="continuation" hidden>
+        <div class="row"><h2>Choose your next line</h2><button id="moreLines" class="link"><i data-icon="refresh"></i>More ideas</button></div>
+        <div id="suggestions"></div>
+        <form id="ownLine"><input aria-label="Your next line" id="line" placeholder="Or write your own line" maxlength="180" required><button class="primary">Add line</button></form>
+      </section>
+    </section>
+  </div>
+  <p class="foot">Your drafts stay in this tab. Copy or save your favorites before you close it.</p>
+</main>
+
+<dialog id="chooser" class="wide" aria-labelledby="chooseHeading">
+  <div class="row"><h2 id="chooseHeading">Choose a poem type</h2><button class="close" aria-label="Close"><i data-icon="x"></i></button></div>
+  <div class="search"><i data-icon="search"></i><input id="search" type="search" placeholder="Search poem types" aria-label="Search poem types" autocomplete="off"></div>
+  <div id="formList"></div>
+</dialog>
+<dialog id="editor" aria-labelledby="editHeading">
+  <div class="row"><h2 id="editHeading">Edit your poem</h2><button class="close" aria-label="Close"><i data-icon="x"></i></button></div>
+  <form id="editForm">
+    <label>Title<input id="editTitle" maxlength="120" required></label>
+    <label>Pen name <span class="minor">(optional)</span><input id="author" maxlength="48" autocomplete="off" placeholder="A nickname or initials"></label>
+    <label>Poem<textarea id="editBody" rows="10" maxlength="4000" required></textarea></label>
+    <div class="row"><button class="close" type="button">Cancel</button><button class="primary">Keep changes</button></div>
+  </form>
+</dialog>
+<dialog id="wordTools" aria-labelledby="toolsHeading">
+  <div class="row"><h2 id="toolsHeading">Word tools</h2><button class="close" aria-label="Close"><i data-icon="x"></i></button></div>
+  <label for="rhymeInput">Find a rhyme</label>
+  <input id="rhymeInput" placeholder="Try light, moon or sky" maxlength="48" autocomplete="off">
+  <p class="help" id="rhymeList" aria-live="polite"></p>
+  <h3>Syllables in this draft</h3>
+  <p class="help">These counts are estimates. Say a line aloud and tap once for each beat you hear in the words.</p>
+  <div id="meter"></div>
+</dialog>
+<dialog id="past" aria-labelledby="pastHeading">
+  <div class="row"><h2 id="pastHeading">Draft history</h2><button class="close" aria-label="Close"><i data-icon="x"></i></button></div>
+  <p class="help">Your last 30 drafts in this tab. Choose one to bring it back.</p>
+  <div id="historyList"></div>
+</dialog>
+<dialog id="copyFallback" aria-labelledby="copyHeading">
+  <div class="row"><h2 id="copyHeading">Copy your poem</h2><button class="close" aria-label="Close"><i data-icon="x"></i></button></div>
+  <p class="help">Use Ctrl+C or ⌘C to copy the selected text.</p>
+  <textarea id="toCopy" aria-label="Poem text" rows="12" readonly></textarea>
+</dialog>
+<div role="status" id="notice" aria-live="polite"></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

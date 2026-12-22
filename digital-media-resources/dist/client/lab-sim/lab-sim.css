@@ -54,6 +54,7 @@ nav svg {
 .bird { --art: #cceaff; }
 .mouth { --art: #ffdce2; }
 .alien { --art: #c7f4e9; }
+.poetry { --art: #ffedbe; }
 nav div { padding: 18px 20px 20px; }
 h2 { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 1.35rem; }
 h2::after {
@@ -100,6 +101,15 @@ footer a { color: #50617d; font-size: .75rem; text-underline-offset: 3px; }
   .lighting div { padding: 16px; }
   .lighting h2 { font-size: 1.4rem; }
   .lighting p { font-size: .94rem; }
+}
+@media (min-width: 561px) {
+  .poetry {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    align-items: center;
+  }
+  .poetry svg { flex: none; width: 30%; height: clamp(88px, 13vh, 120px); align-self: stretch; }
+  .poetry div { flex: 1; padding-block: 14px; }
 }
 @media (max-width: 560px) {
   header img { width: 48px; height: 48px; }

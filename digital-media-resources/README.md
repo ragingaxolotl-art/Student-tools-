@@ -6,11 +6,22 @@
 
 | Open on GitHub Pages | What students can do |
 | --- | --- |
+| [Poem Generator](https://ragingaxolotl-art.github.io/Student-tools-/digital-media-resources/poem-generator/) | Create and revise poems, explore rhymes and syllables, and save an illustrated page. |
 | [Lighting Lab](https://ragingaxolotl-art.github.io/Student-tools-/digital-media-resources/lighting/) | Move a light, compare shadows and save a PNG. |
 | [3D Shapes](https://ragingaxolotl-art.github.io/Student-tools-/digital-media-resources/shapes/) | Rotate a solid and see its 2D projection. |
 | [Bird Wing Lab](https://ragingaxolotl-art.github.io/Student-tools-/digital-media-resources/bird/) | Step through wing motion frame by frame. |
 | [Viseme Lab](https://ragingaxolotl-art.github.io/Student-tools-/digital-media-resources/) | Switch between Cartoony and [Realistic](https://ragingaxolotl-art.github.io/Student-tools-/digital-media-resources/#realistic) to compare the same sound or phrase. |
 | [Alien Talker](https://ragingaxolotl-art.github.io/Student-tools-/digital-media-resources/alien/) | Animate a conversation between characters. |
+
+## Poem Generator
+
+Choose a form with **Browse all**. Quick poem uses nine word prompts plus a mood and makes 8 to 24 lines. Change the examples or use **Clear words** to start fresh. Use the shuffle button for one suggestion or **Fill blanks** to keep your words and complete the rest. Choose **Generate poem**. For different prompts, try Narrative poem or select six pairs in Rhyming couplets for 15 word fields. **Try another** keeps your prompts and looks for fresh lines. **Surprise me** starts a draft with new prompts. In **Line by line**, choose a suggested line or write your own.
+
+Use **Edit** for the text, title and optional pen name. **Copy** preserves line breaks for Google Docs. **Save** offers a picture, plain text and a print view. **History** keeps up to 30 drafts in the current tab. Save any work you want to keep before closing the tab.
+
+The generator uses original patterns and word lists in the browser. It compares new drafts with recent ones, though lines can recur. Syllable counts and rhyme suggestions use the site's CMU dictionary with spelling estimates for unfamiliar words. Meter is approximate. **Listen** appears when the browser offers a local English voice. The tool sends no prompts or poems to a generation service.
+
+Run `node --test tests/poem-generator.test.mjs` from this directory to check the forms, prompt reuse, word tools and exports.
 
 ## Viseme models
 
