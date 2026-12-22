@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {createPenguin} from './penguin.js?v=1';
 
 const $ = id => document.getElementById(id);
 const canvas = $('solidCanvas');
@@ -70,14 +71,17 @@ const sphereColors = new THREE.BufferAttribute(new Float32Array(sphereVertices*3
 for(let i=0;i<sphereVertices;i++) pens[0].toArray(sphereColors.array,i*3);
 geometries.sphere.setAttribute('color',sphereColors);
 const material = new THREE.MeshStandardMaterial({vertexColors:true, roughness:.48});
-const solid = new THREE.Mesh(geometries.rect,material);
+const solid = new THREE.Group();
+const primitive = new THREE.Mesh(geometries.rect,material);
+solid.add(primitive);
+let penguin;
 const floorY = -1.27;
 const inverse = new THREE.Quaternion();
 
 // Place the unrotated shape on the grid once. Rotation then uses the
 // mesh's fixed local origin, even when a corner passes below the grid line.
 function placeShape(geometry) {
-  solid.geometry = geometry;
+  primitive.geometry = geometry;
   if (!geometry.boundingBox) geometry.computeBoundingBox();
   solid.position.set(0, floorY - geometry.boundingBox.min.y, 0);
 }
@@ -97,17 +101,18 @@ function drawEdges() {
   const scale = ink.width/(2*camera.right);
   ctx.setTransform(1,0,0,1,0,0);
   ctx.clearRect(0,0,ink.width,ink.height);
+  if (!primitive.visible) return;
   const scaleY = ink.height/(camera.top-camera.bottom);
   ctx.setTransform(scale,0,0,-scaleY,ink.width/2,(camera.top-solid.position.y)*scaleY);
   ctx.lineWidth = 2.6*renderer.getPixelRatio()/scale;
   ctx.lineCap = 'round';
   ctx.strokeStyle = '#000';
   ctx.beginPath();
-  if (solid.geometry === geometries.sphere) {
-    ctx.arc(0,0,solid.geometry.parameters.radius,0,Math.PI*2);
+  if (primitive.geometry === geometries.sphere) {
+    ctx.arc(0,0,primitive.geometry.parameters.radius,0,Math.PI*2);
   } else {
     view.set(0,0,1).applyQuaternion(inverse.copy(solid.quaternion).invert());
-    for (const edge of solid.geometry.userData.edges) {
+    for (const edge of primitive.geometry.userData.edges) {
       const front = edge.normal.dot(view)>0, otherFront = edge.other.dot(view)>0;
       if (edge.crease ? !(front || otherFront) : front===otherFront) continue;
       a.copy(edge.a).applyQuaternion(solid.quaternion);
@@ -120,16 +125,35 @@ function drawEdges() {
 }
 
 const shapeButtons = document.querySelectorAll('[data-shape]');
-for (const button of shapeButtons) {
-  button.onclick = () => {
-    const key = button.dataset.shape;
-    placeShape(geometries[key]);
-    $('name').textContent = button.textContent;
-    canvas.setAttribute('aria-label',button.textContent);
-    for (const other of shapeButtons) other.setAttribute('aria-pressed', String(other===button));
-    resetRotation();
-  };
+const main = document.querySelector('main');
+const defaultDirection = $('direction').textContent;
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+function chooseShape(button, predictFirst=false) {
+  const key = button.dataset.shape;
+  const isPenguin = key === 'penguin';
+  if (isPenguin && !penguin) {
+    penguin = createPenguin();
+    solid.add(penguin);
+  }
+  primitive.visible = !isPenguin;
+  if (penguin) penguin.visible = isPenguin;
+  if (isPenguin) solid.position.set(0,0,0);
+  else placeShape(geometries[key]);
+  const name=button.textContent.trim();
+  $('name').textContent = name;
+  canvas.setAttribute('aria-label',name);
+  for (const other of shapeButtons) other.setAttribute('aria-pressed', String(other===button));
+  main.classList.toggle('penguin',isPenguin);
+  $('predict').hidden = !isPenguin;
+  mode = isPenguin && predictFirst ? 'predict' : 'free';
+  resetRotation();
+  if (isPenguin && !predictFirst) {
+    axis = 'Y';
+    play(!reducedMotion.matches);
+  }
+  resize();
 }
+for (const button of shapeButtons) button.onclick=()=>chooseShape(button);
 
 const axes = {
   X: new THREE.Vector3(1,0,0),
@@ -138,13 +162,51 @@ const axes = {
 };
 const axisButtons = document.querySelectorAll('[data-axis]');
 let axis = null, running = false, lastTime = 0, frame = 0;
+// Each prediction starts on a held view. Only the student can reveal the next one.
+const turns = [
+  ['Sketch the head facing right after a quarter turn. Which parts of the face will you still see?',
+   'Compare your sketch with this view. Where does the beak extend past the outline?'],
+  ['Sketch the next quarter turn toward the back. Which lines will you keep, move or leave out?',
+   'What tells you this is the back of the head? Which details did you keep in your sketch?'],
+  ['Predict the next side view. On which side will the beak appear? Mark its tip on your sketch.',
+   'Compare the two side views. What could you flip in your animation? What would you redraw?'],
+  ['Sketch the return to the front. Where will the eyes sit in relation to the beak?',
+   'Choose the views you would use for a loop. Which extra drawing would make the turn easier to read?']
+];
+let mode='free', quarter=0, progress=0;
+const quarterAngle=Math.PI/2;
+function updatePrompt() {
+  let hint = defaultDirection;
+  if (!primitive.visible) {
+    hint = 'Pause where the silhouette changes. Which views would you choose to show a full turn in a few frames?';
+    if (mode==='predict') hint=turns[quarter][0];
+    if (mode==='compare') hint=turns[quarter][1];
+    if (mode==='turn') hint='Follow the beak and eyes as the head turns. Compare the new view with your sketch.';
+  }
+  main.classList.toggle('predicting',mode!=='free');
+  $('predict').textContent=mode==='free'?'Predict a turn':'Free rotation';
+  if ($('direction').textContent!==hint) $('direction').textContent=hint;
+}
+function finishTurn() {
+  solid.quaternion.setFromAxisAngle(axes.Y,((quarter+1)%4)*quarterAngle);
+  mode='compare';
+  play(false);
+  render();
+}
 function tick(now) {
   if (!running) return;
   const delta = Math.min((now-lastTime)/1000,.05);
   lastTime = now;
-  // Fixed world axes keep X horizontal and Y vertical after any sequence of turns.
-  solid.rotateOnWorldAxis(axes[axis], Math.PI/6 * delta);
-  solid.quaternion.normalize();
+  if (mode==='turn') {
+    progress = Math.min(1,progress + delta/2);
+    if (progress===1) return finishTurn();
+    const eased=progress*progress*(3-2*progress);
+    solid.quaternion.setFromAxisAngle(axes.Y,(quarter+eased)*quarterAngle);
+  } else {
+    // The free rotation axes stay fixed in world space.
+    solid.rotateOnWorldAxis(axes[axis], Math.PI/6 * delta);
+    solid.quaternion.normalize();
+  }
   render();
   frame = requestAnimationFrame(tick);
 }
@@ -157,19 +219,45 @@ function play(active) {
   }
   $('toggleAuto').disabled = !axis;
   $('toggleAuto').textContent = running || !axis ? 'Pause' : 'Resume';
+  if (mode==='predict') $('toggleAuto').textContent='Show quarter turn';
+  if (mode==='compare') $('toggleAuto').textContent='Predict next turn';
+  updatePrompt();
   $('state').classList.toggle('running',running);
   $('state').textContent = axis ? axis+' axis · '+(running?'Rotating':'Paused') : 'Paused';
   for (const b of axisButtons) b.setAttribute('aria-pressed', String(axis===b.dataset.axis));
 }
 for (const button of axisButtons) {
   button.onclick = () => {
+    mode='free';
     axis = button.dataset.axis;
     play(true);
   };
 }
-$('toggleAuto').onclick = () => play(!running);
+$('toggleAuto').onclick = () => {
+  if (mode==='predict') {
+    mode='turn';
+    progress=0;
+    if(reducedMotion.matches) finishTurn();
+    else play(true);
+  } else if (mode==='compare') {
+    quarter=(quarter+1)%4;
+    mode='predict';
+    play(false);
+  } else play(!running);
+};
+$('predict').onclick = () => {
+  if (mode==='free') {
+    mode='predict';
+    resetRotation();
+  } else {
+    mode='free';
+    play(!reducedMotion.matches);
+  }
+};
 function resetRotation() {
-  axis = null;
+  quarter=0;
+  if (mode!=='free') mode='predict';
+  axis = mode==='predict' ? 'Y' : null;
   play(false);
   solid.quaternion.identity();
   render();
@@ -218,7 +306,9 @@ function resize() {
   const w = stage.clientWidth, h = stage.clientHeight;
   if (!w || !h) return;
   // Allow for the full sweep above and below the starting line.
-  const scale = Math.min(w/5.35, (h-(w>600 ? 32 : 110))/6.0);
+  const scale = primitive.visible
+    ? Math.min(w/5.35, (h-(w>600 ? 32 : 110))/6.0)
+    : Math.min((w-24)/5, (h-(w>600 ? 28 : 94))/5.15);
   const ground = Math.round(h/2 - floorY*scale);
   stage.style.backgroundPosition = 'center '+ground+'px';
   camera.right = w/(2*scale);
@@ -235,3 +325,7 @@ function resize() {
 new ResizeObserver(resize).observe(stage);
 resize();
 lightChanged();
+const params=new URLSearchParams(location.search);
+if (params.get('shape')==='penguin') {
+  chooseShape(document.querySelector('[data-shape="penguin"]'),params.get('predict')==='1');
+}

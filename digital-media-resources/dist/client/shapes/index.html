@@ -7,7 +7,7 @@
   <meta name="description" content="Rotate a solid about one axis at a time and explore how light changes its shading.">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23172135'/%3E%3Cpath d='m32 8 21 12v24L32 56 11 44V20Z' fill='%23365bd6'/%3E%3Cpath d='m32 8 21 12-21 12-21-12Z' fill='%236fd5d0'/%3E%3Cpath d='m32 32 21-12v24L32 56Z' fill='%23ffb454'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="../version-nav.css">
-  <link rel="stylesheet" href="./shapes.css?v=3">
+  <link rel="stylesheet" href="./shapes.css?v=4">
   <script type="importmap">{"imports":{"three":"../vendor/three.module.min.js"}}</script>
 </head>
 <body data-version="v15">
@@ -15,7 +15,7 @@
   <main>
     <header>
       <h1>3D Shape Rotator</h1>
-      <p>Choose an axis to turn the solid around its center. Watch which corners cross the starting grid line.</p>
+      <p id="direction" aria-live="polite">Choose an axis to turn the solid around its center. Watch which corners cross the starting grid line.</p>
     </header>
     <div class="workspace">
       <section class="viewer" aria-label="3D solid">
@@ -39,6 +39,12 @@
           <button data-shape="cone" aria-pressed="false"><svg viewBox="0 0 48 40" aria-hidden="true"><ellipse cx="24" cy="31" rx="16" ry="6"/><path d="M8 31 24 3l16 28"/></svg>Cone</button>
           <button data-shape="pyramid" aria-pressed="false"><svg viewBox="0 0 48 40" aria-hidden="true"><path d="m24 3-20 24 22 10 18-12ZM24 3l2 34"/></svg>Square pyramid</button>
           <button data-shape="sphere" aria-pressed="false"><svg viewBox="0 0 48 40" aria-hidden="true"><circle cx="24" cy="20" r="17"/><path d="M7 20a17 6 0 0 0 34 0M24 3c-10 9-10 25 0 34"/></svg>Sphere</button>
+          <button data-shape="penguin" aria-pressed="false"><svg viewBox="0 0 48 40" aria-hidden="true">
+            <path d="M20 6q-1-4 4-4v3l5-2-1 3c8 1 14 7 14 16 0 11-8 15-18 15S6 33 6 22C6 13 12 7 20 6Z" fill="currentColor"/>
+            <path d="M24 17C20 10 11 11 10 23c-1 8 6 12 14 12s15-4 14-12c-1-12-10-13-14-6Z" fill="white" stroke="none"/>
+            <g fill="currentColor" stroke="none"><circle cx="17" cy="21" r="2.15"/><circle cx="31" cy="21" r="2.15"/></g>
+            <path d="M19.5 25q4.5-5 9 0L24 29Z" fill="#ffb132" stroke-width="1.25"/>
+          </svg>Penguin head</button>
         </div>
       </section>
       <aside aria-label="Shape controls">
@@ -50,6 +56,7 @@
             <button data-axis="Z" aria-pressed="false"><span class="Z">Z</span> axis</button>
           </div>
           <button id="toggleAuto" disabled>Pause</button>
+          <button id="predict" hidden>Predict a turn</button>
         </section>
         <section>
           <div class="heading"><h2>Light source</h2><button class="reset" id="resetLight" aria-label="Reset light">Reset</button></div>
@@ -82,6 +89,6 @@
       </aside>
     </div>
   </main>
-  <script type="module" src="./shapes.js?v=5"></script>
+  <script type="module" src="./shapes.js?v=6"></script>
 </body>
 </html>

@@ -54,7 +54,7 @@ main button[aria-pressed=true], main button[aria-pressed=true]:hover {
   background:#edf2ff; color:#244ac1; border-color:var(--blue); box-shadow:inset 0 0 0 1px var(--blue);
 }
 main :focus-visible { outline:3px solid #2464ca; outline-offset:3px }
-.solids { border-top:1px solid var(--edge); display:grid; grid-template-columns:repeat(7,1fr); gap:6px; padding:12px }
+.solids { border-top:1px solid var(--edge); display:grid; grid-template-columns:repeat(8,minmax(0,1fr)); gap:6px; padding:12px }
 .solids button {
   display:flex; align-items:center; flex-direction:column; gap:6px; padding:8px 3px;
   font-size:.875rem; line-height:1.24; text-wrap:balance; border-color:transparent;
@@ -74,6 +74,13 @@ aside section+section { border-top:1px solid var(--edge); display:flex; flex-dir
 #toggleAuto { background:var(--blue); color:white; border-color:transparent; width:100%; min-height:44px }
 #toggleAuto:enabled:hover { background:#2245b1 }
 #toggleAuto:disabled { background:#edf1f7; color:#5b6980; cursor:default }
+#predict { width:100%; margin-top:9px; color:#244ab9; border-color:#b4c8f5 }
+main.penguin #direction { max-width:58ch }
+main.predicting #direction { padding-left:15px; border-left:4px solid #f5ad36; color:var(--ink) }
+@media (min-width:1041px) and (max-width:1240px) {
+  .solids { gap:2px; padding-inline:5px }
+  .solids button { font-size:.795rem; padding-inline:0 }
+}
 .control { flex-wrap:wrap; row-gap:3px; font-weight:600; font-size:.965rem }
 output { color:var(--muted); font-variant-numeric:tabular-nums; font-size:.9rem }
 input[type=range] { margin:0; height:24px; width:100%; cursor:pointer }
@@ -98,6 +105,16 @@ input[type=range] { margin:0; height:24px; width:100%; cursor:pointer }
   aside section { background:white; border:1px solid var(--edge); border-radius:14px }
   .axes { margin-top:9px }
   main { padding:12px }
+  main.penguin header p { min-height:4.35em; max-width:none }
+  main.penguin .viewer { display:contents }
+  main.penguin #stage, main.penguin .solids {
+    border:1px solid var(--edge); border-radius:14px; background-color:white;
+  }
+  main.penguin #stage { min-height:clamp(285px,37vh,405px); flex:none }
+  main.penguin .solids { order:1 }
+  main.penguin aside section+section { order:2 }
+  main.penguin aside section:first-child { padding-block:10px }
+  main.penguin #toggleAuto, main.penguin #predict { padding-inline:5px; font-size:.92rem }
 }
 @media (max-width:400px) {
   .solids { padding:5px 1px }
@@ -108,4 +125,9 @@ input[type=range] { margin:0; height:24px; width:100%; cursor:pointer }
   main { padding-block:18px }
   header { margin-bottom:16px }
   aside section { padding-block:18px }
+  main.penguin { padding-block:10px }
+  main.penguin header { margin-bottom:10px }
+  main.penguin aside section { padding-block:12px }
+  main.penguin aside section+section { gap:6px }
+  main.penguin .solids { padding-block:8px }
 }
