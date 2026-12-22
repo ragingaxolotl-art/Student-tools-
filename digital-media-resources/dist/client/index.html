@@ -3,14 +3,33 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Digital Media Resources · Viseme Lab</title>
-<meta name="description" content="Interactive digital media references for speech animation and 3D form.">
+<meta name="description" content="Compare Cartoony and Realistic mouths, study the tongue and jaw, and animate a phrase in Viseme Lab.">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23151b2b'/%3E%3Cpath d='M12 31c10-14 30-14 40 0-10 17-30 17-40 0Z' fill='%23f47486'/%3E%3Cpath d='M18 32c9-7 19-7 28 0-9 8-19 8-28 0Z' fill='%237a263b'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="./style.css">
 <link rel="stylesheet" href="./version-nav.css">
+<link rel="stylesheet" href="./model-tabs.css">
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 </head>
 <body data-version="v17"><script src="./version-nav.js"></script><main class="app">
-<header class="top"><div><p class="eyebrow">Digital Media Resources · Speech animation</p><h1>Viseme Mouth Lab</h1></div><p>The original simplified skull with an animated jaw, cartoon lips, tongue, and a simple skin layer. Choose a sound, then use See-through, Skull, or Mouth only to explore the movement.</p></header>
+<header class="model-heading">
+  <h1>Viseme Mouth Lab</h1>
+  <div class="model-tabs" role="tablist" aria-label="Mouth model">
+    <button type="button" role="tab" id="tab-cartoony" aria-controls="panel-cartoony" aria-selected="true" data-model="cartoony">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.3"/><path d="M8 14q4 5 8 0M9 9v.8m6-.8v.8"/></svg>
+      Cartoony
+    </button>
+    <button type="button" role="tab" id="tab-realistic" aria-controls="panel-realistic" aria-selected="false" data-model="realistic" tabindex="-1">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5"/></svg>
+      Realistic
+    </button>
+  </div>
+  <p id="cartoony-hint">Choose a sound or drag a point to reshape the mouth.</p>
+  <div id="realistic-actions" hidden>
+    <button type="button" id="model-guide" aria-label="Open guide" title="Guide"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 5.2 2c-1.4 1.2-2.2 1.6-2.2 3M12 17.5v.1"/></svg><span>Guide</span></button>
+    <button type="button" id="model-save" title="Download this view as a PNG"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6l1.5-3h5L16 6h4a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"/><circle cx="12" cy="13" r="4"/></svg>Save image</button>
+  </div>
+</header>
+<section id="panel-cartoony" role="tabpanel" aria-labelledby="tab-cartoony">
 <div class="layout">
 <section class="viewer" aria-label="3D mouth workspace">
 <div class="viewbar">
@@ -25,7 +44,7 @@
 </div></div>
 <div class="stage" id="stage">
 <canvas id="mouth" tabindex="0" aria-label="3D head. Use the labeled controls below for keyboard adjustments."></canvas>
-<div class="stage-caption">Anatomy-first model<strong id="modeDescription">Relaxed bite · Articulated jaw</strong></div>
+<div class="stage-caption">Cartoony model<strong id="modeDescription">Relaxed bite · Articulated jaw</strong></div>
 <div class="axis-hint">Y · up / down<br>X · left / right<br>Z · forward / back</div>
 <div class="grab-label hidden" id="grabLabel"></div>
 <div class="error hidden" id="error" role="alert"></div>
@@ -77,7 +96,12 @@
 <div id="visemeGrid" class="viseme-grid"></div>
 </dialog>
 <p class="footer">Version 17 is a classroom-oriented anatomical model, not a clinical scan. The cranium and upper dental arch remain fixed; the mandible rotates and glides slightly forward, with the lower face following through weighted deformation. Lips may close while the teeth retain a natural resting space. Several speech sounds share a visible pose, and real speech moves continuously between poses. Articulation references: <a href="https://www.phon.ox.ac.uk/jcoleman/PLACE.htm" target="_blank" rel="noreferrer">Oxford Phonetics Laboratory</a> and the <a href="https://www.cambridge.org/features/IPAchart/" target="_blank" rel="noreferrer">UCSB/Cambridge IPA chart</a>. Built with <a href="https://threejs.org/" target="_blank" rel="noreferrer">Three.js</a>.</p>
+</section>
+<section id="panel-realistic" role="tabpanel" aria-labelledby="tab-realistic" hidden>
+  <div id="realistic-status" role="status">Loading the realistic model…</div>
+  <div id="realistic-mount"></div>
+</section>
 </main>
 <script src="./vendor/jspdf.umd.min.js"></script>
-<script type="module">import('./app.js').catch(error=>{const box=document.getElementById('error');box.classList.remove('hidden');box.textContent='The 3D viewer could not start. Try reloading in a browser with WebGL enabled. '+error.message;});</script>
+<script type="module" src="./model-tabs.js"></script>
 </body></html>

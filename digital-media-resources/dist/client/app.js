@@ -28,7 +28,7 @@ let state=poseValues('rest'),active='rest',lastPreset='rest',mode='xray',selecte
 const labels={upper:'Upper lip',lower:'Lower lip',left:'Left mouth corner',right:'Right mouth corner',tongueTip:'Tongue tip',tongueBack:'Tongue back',chin:'Jaw / chin'};
 const hints={upper:'Upper lip: drag vertically to lift or lower it. A Z drag moves only the upper lip forward or back.',lower:'Lower lip: drag vertically independently of the jaw. A backward Z drag tucks and rolls it around the lower teeth.',left:'Mouth corner: drag outward to widen or inward to narrow. Corners move symmetrically.',right:'Mouth corner: drag outward to widen or inward to narrow. Corners move symmetrically.',tongueTip:'Tongue tip: drag up, down, sideways or forward. Use Fine adjustments for tip curl.',tongueBack:'Tongue back: drag up or down to raise or lower the tongue body.',chin:'Jaw: drag down to open, up to close. The lower teeth follow while the skull stays still.'};
 function render(){renderer.render(scene,camera)}
-function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();render()}
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();render()}
 new ResizeObserver(resize).observe(stage);controls.addEventListener('change',()=>{$('grabLabel').classList.add('hidden');render()});
 const sliders=new Map();
 function refresh(){
@@ -40,7 +40,8 @@ function refresh(){
   refreshPresetEditor();
   render();
 }
-function setPreset(key){stopSentence();if(!Object.hasOwn(POSES,key))throw new Error('Unknown viseme');endDrag();undo={state:{...state},active,lastPreset};state=poseValues(key);active=lastPreset=key;refresh();if($('autoSpeak').checked)hear()}
+let lastPicked=null,phraseChanged=false;
+function setPreset(key,fromPicker=true){stopSentence();if(!Object.hasOwn(POSES,key))throw new Error('Unknown viseme');endDrag();undo={state:{...state},active,lastPreset};state=poseValues(key);active=lastPreset=key;refresh();if(fromPicker){lastPicked=key;if($('autoSpeak').checked)hear()}}
 for(const [id,p] of Object.entries(POSES)){const b=document.createElement('button');b.className='sound';b.dataset.pose=id;b.setAttribute('aria-label',`${p.name}${p.word?', as in '+p.word:''}`);b.setAttribute('aria-pressed',String(id==='rest'));const strong=document.createElement('strong');strong.textContent=p.name;const small=document.createElement('small');small.textContent=p.word||'Neutral';b.append(strong,small);b.onclick=()=>setPreset(id);$('sounds').append(b)}
 const definitions=[['jaw','Jaw opening'],['forward','Jaw forward'],['width','Mouth width'],['pucker','Pucker'],['lipDepth','Both lips depth'],['upperLipDepth','Upper lip depth'],['lowerLipDepth','Lower lip depth / tuck'],['upperLipThickness','Upper lip thickness'],['lowerLipThickness','Lower lip thickness'],['lowerSkinDepth','Lower-lip skin / chin depth'],['seal','Lip closure'],['upper','Upper lip lift'],['lower','Lower lip lift'],['tongueUp','Whole tongue height'],['tongueMiddle','Middle tongue lift'],['tongueForward','Tongue forward'],['tongueBack','Tongue back lift'],['tongueCurl','Upper-tip lift'],['tongueUnderCurl','Underside tuck'],['tongueSide','Tongue sideways']];
 for(const [key,title] of definitions){const row=document.createElement('div');row.className='slider-row';const l=document.createElement('label');l.htmlFor=`range-${key}`;l.textContent=title;const i=document.createElement('input');i.type='range';i.id=l.htmlFor;i.min=LIMITS[key][0];i.max=LIMITS[key][1];i.step=.01;i.value=state[key];const o=document.createElement('output');o.htmlFor=i.id;o.value=Math.round(state[key]*100);row.append(l,i,o);$(['pucker','lipDepth','upperLipDepth','lowerLipDepth','upperLipThickness','lowerLipThickness','lowerSkinDepth','seal'].includes(key)?'lipSliders':'sliders').append(row);sliders.set(key,{input:i,output:o});i.addEventListener('pointerdown',snapshot);i.addEventListener('keydown',e=>{if(e.key.startsWith('Arrow'))snapshot()});i.oninput=()=>{stopSentence();state[key]=Number(i.value);state=constrain(state);active='custom';refresh()}}
@@ -131,3 +132,27 @@ if(document.modelContext?.registerTool){const life=new AbortController();try{Pro
 setLayer(mode);refresh();resize();
 $('presetStatus').textContent=presetStore.mode==='shared'?'Unlock to save adjusted poses for everyone who visits the site.':browserPinHint();
 sentencePlayer=setupSentencePlayer({onStart(){endDrag()},showPose(id){rig.update(poseValues(id));render()},onFinish(){rig.update(state);render()},exportVisualGuide:exportPictureGuide});
+
+// The two model tabs retain their own camera and any hand-adjusted pose.
+$('sentenceText').addEventListener('input',()=>{phraseChanged=true});
+export function suspend(){
+  endDrag();
+  if(sentencePlayer.isPlaying())$('sentenceStop').click();
+  if($('visemeDialog').open)$('visemeDialog').close();
+  $('presetPin').value='';
+  if(presetUnlocked)$('lockPresets').click();
+  const result={phrase:phraseChanged?$('sentenceText').value:undefined,pose:active==='custom'?null:lastPicked};
+  phraseChanged=false;
+  lastPicked=null;
+  return result;
+}
+export function resume({phrase,pose}){
+  if(phrase!==undefined && phrase!==$('sentenceText').value){
+    $('sentenceText').value=phrase;
+    $('sentenceText').dispatchEvent(new Event('input'));
+    phraseChanged=false;
+  }
+  const key=pose==='sh'?'ch':pose;
+  if(key && Object.hasOwn(POSES,key) && active!=='custom' && active!==key)setPreset(key,false);
+  resize();
+}

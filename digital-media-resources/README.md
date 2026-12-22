@@ -9,8 +9,14 @@
 | [Lighting Lab](https://ragingaxolotl-art.github.io/Student-tools-/digital-media-resources/lighting/) | Move a light, compare shadows and save a PNG. |
 | [3D Shapes](https://ragingaxolotl-art.github.io/Student-tools-/digital-media-resources/shapes/) | Rotate a solid and see its 2D projection. |
 | [Bird Wing Lab](https://ragingaxolotl-art.github.io/Student-tools-/digital-media-resources/bird/) | Step through wing motion frame by frame. |
-| [Viseme Lab](https://ragingaxolotl-art.github.io/Student-tools-/digital-media-resources/) | Explore mouth shapes and speech animation. |
+| [Viseme Lab](https://ragingaxolotl-art.github.io/Student-tools-/digital-media-resources/) | Switch between Cartoony and [Realistic](https://ragingaxolotl-art.github.io/Student-tools-/digital-media-resources/#realistic) to compare the same sound or phrase. |
 | [Alien Talker](https://ragingaxolotl-art.github.io/Student-tools-/digital-media-resources/alien/) | Animate a conversation between characters. |
+
+## Viseme models
+
+Cartoony opens by default. Realistic loads on first selection and has a moving side diagram, four viewing modes and PNG export. Its phrase player is silent. Use Cartoony to hear the full sentence. The tabs share phrases you type and sound selections. A manually adjusted pose stays with its own model. The original Beta and version picker still use the existing code prompt.
+
+The Realistic viewer uses the supplied skull and jaw, fitted dental arches, and a procedural face and tongue. The binary meshes in `dist/client/realistic/meshes` store two little-endian uint32 counts (vertices and indices), XYZ signed 16-bit coordinates at 128 units per millimeter, one occlusion byte per vertex, padding to an even byte offset, and uint16 triangle indices. The model credits and licenses are in Guide.
 
 ## Editing and previewing
 
